@@ -27,7 +27,7 @@
   --graytext: #808080; --infobk: #FFFFE1; --appworkspace: #808080; --hotlight: #0000FF;
   --titlebar-grad: linear-gradient(90deg, #0A246A, #A6CAF0);
   --titlebar-inactive: linear-gradient(90deg, #808080, #C0C0C0);
-  --font: Tahoma, "MS Sans Serif", sans-serif;
+  --font: Tahoma, "MS Sans Serif", "DejaVu Sans Condensed", "Liberation Sans", Arimo, Arial, sans-serif;   /* no Tahoma (Linux): DejaVu Sans Condensed is drawn like it */
   --autopreview: #808080;
   --unread-count: #0000FF;
   --today-bg: #F3EFDF; --today-ink: #4B3F1E; --today-rule: #C9BC8E;
@@ -87,7 +87,7 @@ input[type=radio]:checked { background: radial-gradient(circle, #000 0 2px, var(
 input:disabled + span, label.disabled { color: var(--graytext); }
 label.cb { display: flex; align-items: center; margin: 3px 0; }
 fieldset.group { border: 1px solid var(--btnshadow); box-shadow: 1px 1px 0 var(--btnhighlight), inset 1px 1px 0 var(--btnhighlight); padding: 6px 9px 8px; margin: 0 0 9px; }
-fieldset.group > legend { padding: 0 3px; }
+fieldset.group > legend { padding: 0 3px; background: var(--btnface); }   /* covers the inset highlight (box-shadow has no legend gap) */
 .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
 .row > label.lbl { width: 92px; flex: 0 0 auto; }
 .hint { color: var(--graytext); }
@@ -158,7 +158,8 @@ body:not(.show-acc) .menubar u.acc, body:not(.show-acc) .menu u.acc { text-decor
  * Toolbars (rebar bands with grips; flat buttons that bevel on hover)
  * ====================================================================================== */
 .rebar { flex: 0 0 auto; border-top: 1px solid var(--btnshadow); border-bottom: 1px solid var(--btnhighlight); box-shadow: inset 0 1px var(--btnhighlight), 0 1px var(--btnshadow); }
-.band { display: flex; align-items: center; height: 28px; padding: 2px 2px 2px 2px; gap: 1px; }
+.band { display: flex; flex-wrap: wrap; align-items: center; min-height: 28px; padding: 2px 2px 2px 2px; gap: 2px 1px; }
+.band > * { flex-shrink: 0; }  /* a narrow window (high zoom) wraps the band onto a second row; buttons never shrink */
 .band + .band { border-top: 1px solid var(--btnshadow); box-shadow: inset 0 1px var(--btnhighlight); }
 .band .grip { width: 3px; height: 20px; margin: 0 4px 0 1px; border: 1px solid; border-color: var(--btnhighlight) var(--btnshadow) var(--btnshadow) var(--btnhighlight); flex: 0 0 auto; }
 .tbtn { height: 22px; min-width: 23px; padding: 0 4px; display: inline-flex; align-items: center; gap: 4px; background: transparent; border: 1px solid transparent; white-space: nowrap; outline: none; }
@@ -195,8 +196,9 @@ body.dragging, body.dragging * { cursor: var(--drag-cursor, default) !important;
 .infobar.click:hover { background: var(--highlight); color: #fff; }
 .infobar .x { margin-left: auto; min-width: 0; height: 16px; width: 16px; padding: 0; }
 #banners .infobar { margin: 2px 2px 0; }
-.findbar { display: flex; align-items: center; gap: 6px; padding: 3px 6px; margin-bottom: 2px; border: 1px solid; border-color: var(--btnhighlight) var(--btnshadow) var(--btnshadow) var(--btnhighlight); }
-.findbar .field { width: 200px; }
+.findbar { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 3px 6px; margin-bottom: 2px; border: 1px solid; border-color: var(--btnhighlight) var(--btnshadow) var(--btnshadow) var(--btnhighlight); }
+.findbar > * { flex-shrink: 0; white-space: nowrap; }
+.findbar .field { flex: 0 1 200px; width: 200px; min-width: 80px; }
 .findbar .x { margin-left: auto; min-width: 0; width: 16px; height: 14px; padding: 0; }
 .listpane { flex: 1 1 auto; min-height: 40px; display: flex; flex-direction: column; }
 .listpane.withpreview { flex: 0 0 auto; }
@@ -234,6 +236,7 @@ body.dragging, body.dragging * { cursor: var(--drag-cursor, default) !important;
 .lv-h.icon { justify-content: center; padding: 0; }
 .lv-h .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lv-h.icon .ic { overflow: hidden; }
+.lv-h.icon .sort { display: none; }  /* no room for an arrow; as a flex item it pushed the icon 5px left of the rows' */
 .lv-h .sort { margin-left: auto; width: 0; height: 0; border: 4px solid transparent; flex: 0 0 auto; }
 .lv-h .sort.asc { border-bottom: 5px solid var(--btnshadow); border-top: 0; }
 .lv-h .sort.desc { border-top: 5px solid var(--btnshadow); border-bottom: 0; }
@@ -277,7 +280,7 @@ body.dragging, body.dragging * { cursor: var(--drag-cursor, default) !important;
 .today { flex: 1 1 auto; overflow: auto; background: var(--today-bg); color: var(--today-ink); padding: 18px 26px; font: 11px var(--font); }
 .today h1 { font: bold 22px "Georgia", "Times New Roman", serif; margin: 0 0 2px; color: var(--today-ink); display: flex; align-items: center; gap: 10px; }
 .today .date { font: italic 13px "Georgia", serif; margin: 0 0 16px; border-bottom: 2px solid var(--today-rule); padding-bottom: 8px; }
-.today .cols { display: flex; gap: 26px; align-items: flex-start; }
+.today .cols { display: flex; flex-wrap: wrap; gap: 18px 26px; align-items: flex-start; }
 .today .col { flex: 1 1 0; min-width: 150px; }
 .today .col h2 { font: bold 13px var(--font); margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--today-rule); color: #7A5C10; }
 .today table { border-collapse: collapse; width: 100%; }
@@ -423,7 +426,9 @@ rem   lookout.cmd -Demo       generated demo mailbox (?view=demo)
 rem   lookout.cmd -Kiosk      fullscreen, no browser UI (Alt+F4 to quit)
 rem   lookout.cmd -Grayscale  grayscale font antialiasing instead of ClearType colour fringes (--disable-lcd-text)
 rem   lookout.cmd -DryRun     print the command lines only
-rem Options combine; --demo, --kiosk, --grayscale and --dry-run work too.
+rem   lookout.cmd -Shortcut   also put a "Lookout 2000" shortcut with the program icon on the Desktop and in the Start
+rem                           menu; right-click it to Pin to taskbar / Pin to Start (see "Shortcut" below)
+rem Options combine; --demo, --kiosk, --grayscale, --dry-run and --shortcut work too.
 rem
 rem Uses exactly the DECISIONS.md L1 flag set with a DEDICATED profile next to this file (.lookout-profile\):
 rem   --disable-web-security            Microsoft's /devicecode endpoint and many JMAP servers send no CORS headers;
@@ -431,12 +436,15 @@ rem                                     with the flag the browser also sends no 
 rem   --allow-file-access-from-files    lets the separate reading/compose windows reach the main window (L3)
 rem   --disable-popup-blocking          message and compose windows always open as real windows
 rem   --app=<url> (default) / --kiosk   a chromeless window, like a desktop program
+rem   --start-maximized                 first start; then the last size, position and maximized state (see PLACE)
 rem and four that keep the profile signed out and small. Without them Edge signs a new profile in to the Windows
 rem account, syncs that account's extensions into it and downloads hundreds of MB of components:
 rem   --disable-features=msImplicitSignin   Edge: no automatic sign-in with the Windows account
 rem   --disable-sync                    nothing synced into this profile
 rem   --disable-component-update        no component downloads (Edge AI models, Wallet, Shopping, Widevine, ...)
 rem   --disable-extensions              no extensions in this profile
+rem   --test-type                       no "unsupported command-line flag: --disable-web-security" bar on top of the
+rem                                     window (Chrome and Edge leave it out for test runs; checked with Edge on Windows 11)
 rem SECURITY: --disable-web-security turns off the same-origin policy for this profile. Never browse other sites
 rem with it and never sign in to anything in it; sign in to your mail provider from your everyday browser
 rem (device code / paste-back, see README.md). The dedicated profile keeps the rest of your browsing safe.
@@ -452,27 +460,38 @@ rem which batch cannot build for non-ASCII folder names, so one inline "powershe
 rem policy does not apply to -Command). Without PowerShell the URL is the path with forward slashes, which is enough
 rem unless a folder name has #, % or non-ASCII characters. Every value that may hold characters special to cmd stays
 rem inside quotes, and there are no labels, so the script also survives LF-only line endings.
+rem
+rem Shortcut: the browser gives the Lookout window its own taskbar identity (AppUserModelID, made from the path of
+rem lookout.html and the profile), and pinning that window would pin the bare browser. -Shortcut starts Lookout,
+rem reads that ID from its window and writes it into the shortcut together with lookout.ico, so the pinned button
+rem starts Lookout through this file and the running window groups under it. Shortcuts and pinned buttons run this file
+rem as conhost.exe --headless cmd /c call lookout.cmd -Hidden: no console window flashes, and -Hidden turns the two
+rem error pauses into message boxes. The shortcut runs this file with the
+rem other options given (-Demo, -Grayscale, -Kiosk). Run -Shortcut again after moving the folder. The work is done by
+rem the "rem ps" lines at the end of this file, run by one inline powershell -Command (no .ps1 file, as above).
 setlocal
 set "HTML=%~dp0lookout.html"
 set "BRIDGE=%~dp0lookout-bridge.mjs"
 set "PROFILE_DIR=%~dp0.lookout-profile"
-if not exist "%HTML%" (
-  echo lookout.cmd: lookout.html must be in the same folder as this file.
-  echo If you opened lookout.cmd from inside the zip, drag the whole lookout-2000 folder out of the zip first, or use Extract All, and run it from there.
-  pause
-  exit /b 1
-)
 set "DEMO="
 set "KIOSK="
 set "GRAY="
 set "DRY="
+set "SHORTCUT="
+set "HIDDEN="
 set "BAD="
 for %%A in (%*) do (
-  if /i "%%~A"=="-Demo" (set "DEMO=1") else if /i "%%~A"=="--demo" (set "DEMO=1") else if /i "%%~A"=="-Kiosk" (set "KIOSK=1") else if /i "%%~A"=="--kiosk" (set "KIOSK=1") else if /i "%%~A"=="-Grayscale" (set "GRAY=1") else if /i "%%~A"=="--grayscale" (set "GRAY=1") else if /i "%%~A"=="-DryRun" (set "DRY=1") else if /i "%%~A"=="--dry-run" (set "DRY=1") else (set "BAD=%%~A")
+  if /i "%%~A"=="-Demo" (set "DEMO=1") else if /i "%%~A"=="--demo" (set "DEMO=1") else if /i "%%~A"=="-Kiosk" (set "KIOSK=1") else if /i "%%~A"=="--kiosk" (set "KIOSK=1") else if /i "%%~A"=="-Grayscale" (set "GRAY=1") else if /i "%%~A"=="--grayscale" (set "GRAY=1") else if /i "%%~A"=="-DryRun" (set "DRY=1") else if /i "%%~A"=="--dry-run" (set "DRY=1") else if /i "%%~A"=="-Shortcut" (set "SHORTCUT=1") else if /i "%%~A"=="--shortcut" (set "SHORTCUT=1") else if /i "%%~A"=="-Hidden" (set "HIDDEN=1") else (set "BAD=%%~A")
 )
 if defined BAD (
-  echo lookout.cmd: unknown option "%BAD%". Options: -Demo -Kiosk -Grayscale -DryRun
+  echo lookout.cmd: unknown option "%BAD%". Options: -Demo -Kiosk -Grayscale -DryRun -Shortcut
   exit /b 2
+)
+if not exist "%HTML%" (
+  echo lookout.cmd: lookout.html must be in the same folder as this file.
+  echo If you opened lookout.cmd from inside the zip, drag the whole lookout-2000 folder out of the zip first, or use Extract All, and run it from there.
+  if defined HIDDEN (powershell.exe -NoProfile -NonInteractive -Command "Add-Type -AssemblyName System.Windows.Forms; [void][Windows.Forms.MessageBox]::Show('lookout.html must be in the same folder as lookout.cmd.', 'Lookout 2000')") else pause
+  exit /b 1
 )
 set "BROWSER="
 if defined LOOKOUT_BROWSER if exist "%LOOKOUT_BROWSER%" set "BROWSER=%LOOKOUT_BROWSER%"
@@ -483,7 +502,7 @@ if not defined BROWSER if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\
 if not defined BROWSER if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
 if not defined BROWSER (
   echo lookout.cmd: neither Google Chrome nor Microsoft Edge was found. Install one, or set LOOKOUT_BROWSER to its .exe file.
-  pause
+  if defined HIDDEN (powershell.exe -NoProfile -NonInteractive -Command "Add-Type -AssemblyName System.Windows.Forms; [void][Windows.Forms.MessageBox]::Show('Neither Google Chrome nor Microsoft Edge was found.', 'Lookout 2000')") else pause
   exit /b 1
 )
 set "URL="
@@ -491,14 +510,27 @@ set "LOOKOUT_HTML=%HTML%"
 for /f "usebackq delims=" %%U in (`powershell.exe -NoProfile -NonInteractive -Command "([System.Uri]$env:LOOKOUT_HTML).AbsoluteUri" 2^>nul`) do set "URL=%%U"
 if not defined URL set "URL=file:///%HTML:\=/%"
 if defined DEMO set "URL=%URL%?view=demo"
-set "FLAGS=--no-first-run --no-default-browser-check --disable-web-security --allow-file-access-from-files --disable-popup-blocking --disable-features=msImplicitSignin --disable-sync --disable-component-update --disable-extensions"
+set "FLAGS=--no-first-run --no-default-browser-check --disable-web-security --allow-file-access-from-files --disable-popup-blocking --disable-features=msImplicitSignin --disable-sync --disable-component-update --disable-extensions --test-type"
 if defined GRAY set "FLAGS=%FLAGS% --disable-lcd-text"
+rem Window size: the browser writes the window's last bounds and maximized state to Default\Preferences when it closes
+rem (app_window_placement, under the page's path split at every dot) but does not read them back for this window, so
+rem they are passed here as --window-position / --window-size. Maximized, or the first start: --start-maximized (Edge
+rem ignores it when a position or size is given).
+set "PLACE=--start-maximized"
+for /f "usebackq delims=" %%P in (`powershell.exe -NoProfile -NonInteractive -Command "$n = (Get-Content -Raw -LiteralPath ($env:PROFILE_DIR + '\Default\Preferences') | ConvertFrom-Json).browser.app_window_placement; foreach ($k in ('_/' + ([Uri]$env:LOOKOUT_HTML).AbsolutePath.TrimStart('/')).Split('.')) { $n = $n.$k }; if ($n.right -gt $n.left -and -not $n.maximized) { '--window-position=' + $n.left + ',' + $n.top + ' --window-size=' + ($n.right - $n.left) + ',' + ($n.bottom - $n.top) }" 2^>nul`) do set "PLACE=%%P"
 set "NODE="
 for /f "delims=" %%N in ('where node.exe 2^>nul') do if not defined NODE set "NODE=%%N"
 if not exist "%BRIDGE%" set "NODE="
+set "LOOKOUT_SELF=%~f0"
+set "LOOKOUT_BROWSER_EXE=%BROWSER%"
+set "LOOKOUT_SC_ARGS="
+if defined DEMO set "LOOKOUT_SC_ARGS=%LOOKOUT_SC_ARGS% -Demo"
+if defined KIOSK set "LOOKOUT_SC_ARGS=%LOOKOUT_SC_ARGS% -Kiosk"
+if defined GRAY set "LOOKOUT_SC_ARGS=%LOOKOUT_SC_ARGS% -Grayscale"
 if defined DRY (
+  if defined SHORTCUT echo shortcut: "%SystemRoot%\System32\conhost.exe" --headless "%ComSpec%" /d /c call "%~f0" -Hidden%LOOKOUT_SC_ARGS% with "%~dp0lookout.ico", on the Desktop and in the Start menu
   if defined NODE echo "%NODE%" "%BRIDGE%" --detach --state "%PROFILE_DIR%\bridge.json" --watch-profile "%PROFILE_DIR%"
-  if defined KIOSK (echo "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --kiosk "%URL%") else (echo "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --start-maximized "--app=%URL%")
+  if defined KIOSK (echo "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --kiosk "%URL%") else (echo "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% %PLACE% "--app=%URL%")
   exit /b 0
 )
 if not exist "%PROFILE_DIR%" mkdir "%PROFILE_DIR%"
@@ -507,7 +539,124 @@ if not defined NODE echo Lookout 2000: Node.js was not found, so the IMAP mail b
 echo Lookout 2000: "%BROWSER%"
 echo               "%URL%"
 echo               profile: "%PROFILE_DIR%"
-if defined KIOSK (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --kiosk "%URL%") else (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --start-maximized "--app=%URL%")
+if defined KIOSK (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% --kiosk "%URL%") else (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% %PLACE% "--app=%URL%")
+rem Pinning: the browser gives the window no relaunch command, so "Pin to taskbar" on the running window would pin the
+rem bare browser. On every start (not -Kiosk) a hidden PowerShell waits for the window and sets its relaunch command
+rem (this file), name and icon (lookout.ico). -Shortcut runs the same script in this console and also writes shortcuts.
+set "LOOKOUT_SHORTCUT=%SHORTCUT%"
+set "LOOKOUT_PS=iex ((Get-Content -LiteralPath $env:LOOKOUT_SELF | Where-Object { $_.StartsWith('rem ps ') } | ForEach-Object { $_.Substring(7) }) -join [char]10)"
+if defined SHORTCUT powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "%LOOKOUT_PS%"
+if not defined SHORTCUT if not defined KIOSK start "" "%SystemRoot%\System32\conhost.exe" --headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "%LOOKOUT_PS%"
+rem
+rem ---- The PowerShell, run by the lines above. No percent signs and no line ending in a caret here: cmd still reads
+rem rem lines. Writes lookout.ico if it is missing (from the copy inside lookout.html), waits up to 30 s for the Lookout
+rem windows of this browser, sets their relaunch details, and with -Shortcut writes the two shortcuts with their taskbar ID.
+rem ps $ErrorActionPreference = 'Stop'
+rem ps Add-Type -TypeDefinition @'
+rem ps using System; using System.Text; using System.Runtime.InteropServices; using System.Runtime.InteropServices.ComTypes;
+rem ps public static class LookoutLnk {
+rem ps   [StructLayout(LayoutKind.Sequential, Pack = 4)] struct PKEY { public Guid f; public uint p; }
+rem ps   [StructLayout(LayoutKind.Explicit, Size = 24)] struct PV { [FieldOffset(0)] public ushort vt; [FieldOffset(8)] public IntPtr p; }
+rem ps   [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+rem ps   interface IPropertyStore { void GetCount(out uint c); void GetAt(uint i, out PKEY k); void GetValue(ref PKEY k, out PV v); void SetValue(ref PKEY k, ref PV v); void Commit(); }
+rem ps   [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+rem ps   interface IShellLinkW {
+rem ps     void GetPath(IntPtr f, int c, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
+rem ps     void GetDescription(IntPtr s, int c); void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string s);
+rem ps     void GetWorkingDirectory(IntPtr s, int c); void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string s);
+rem ps     void GetArguments(IntPtr s, int c); void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string s);
+rem ps     void GetHotkey(out short h); void SetHotkey(short h); void GetShowCmd(out int s); void SetShowCmd(int s);
+rem ps     void GetIconLocation(IntPtr s, int c, out int i); void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string s, int i);
+rem ps     void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string s, uint r); void Resolve(IntPtr h, uint f); void SetPath([MarshalAs(UnmanagedType.LPWStr)] string s);
+rem ps   }
+rem ps   [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class CShellLink { }
+rem ps   delegate bool EnumProc(IntPtr h, IntPtr l);
+rem ps   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+rem ps   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+rem ps   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+rem ps   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+rem ps   [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore s);
+rem ps   // System.AppUserModel.*: 2 RelaunchCommand, 3 RelaunchIconResource, 4 RelaunchDisplayNameResource, 5 ID
+rem ps   static PKEY Key(uint id) { PKEY k = new PKEY(); k.f = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.p = id; return k; }
+rem ps   static IPropertyStore Store(IntPtr h) { Guid iid = typeof(IPropertyStore).GUID; IPropertyStore s; return SHGetPropertyStoreForWindow(h, ref iid, out s) == 0 ? s : null; }
+rem ps   static string Get(IPropertyStore s, uint id) { PKEY k = Key(id); PV v; s.GetValue(ref k, out v); return v.vt == 31 ? Marshal.PtrToStringUni(v.p) : null; }
+rem ps   static void Put(IPropertyStore s, uint id, string val) {
+rem ps     PKEY k = Key(id); PV v = new PV(); v.vt = 31; v.p = Marshal.StringToCoTaskMemUni(val);
+rem ps     try { s.SetValue(ref k, ref v); } finally { Marshal.FreeCoTaskMem(v.p); }
+rem ps   }
+rem ps   // "pid|window|taskbar ID" of each visible window whose title ends with the suffix
+rem ps   public static string[] Windows(string suffix) {
+rem ps     System.Collections.ArrayList r = new System.Collections.ArrayList();
+rem ps     EnumWindows(delegate (IntPtr h, IntPtr l) {
+rem ps       if (!IsWindowVisible(h)) return true;
+rem ps       StringBuilder b = new StringBuilder(512); GetWindowText(h, b, 512); if (!b.ToString().EndsWith(suffix)) return true;
+rem ps       IPropertyStore s = Store(h); if (s == null) return true; string id = Get(s, 5); uint pid; GetWindowThreadProcessId(h, out pid);
+rem ps       if (id != null) r.Add(pid + "|" + h.ToInt64() + "|" + id);
+rem ps       return true; }, IntPtr.Zero);
+rem ps     return (string[])r.ToArray(typeof(string));
+rem ps   }
+rem ps   // What "Pin to taskbar" on the window pins. Windows uses them only together, next to the window's taskbar ID.
+rem ps   public static void SetRelaunch(long window, string command, string name, string icon) {
+rem ps     IPropertyStore s = Store(new IntPtr(window)); if (s == null) return;
+rem ps     Put(s, 2, command); Put(s, 4, name); Put(s, 3, icon);
+rem ps     try { s.Commit(); } catch { }
+rem ps   }
+rem ps   public static string Relaunch(long window) { IPropertyStore s = Store(new IntPtr(window)); return s == null ? null : Get(s, 2); }
+rem ps   public static void Save(string lnk, string target, string args, string dir, string icon, string desc, string appId) {
+rem ps     IShellLinkW l = (IShellLinkW)new CShellLink();
+rem ps     l.SetPath(target); l.SetArguments(args); l.SetWorkingDirectory(dir); l.SetIconLocation(icon, 0); l.SetDescription(desc); l.SetShowCmd(7);
+rem ps     if (!String.IsNullOrEmpty(appId)) { IPropertyStore s = (IPropertyStore)l; Put(s, 5, appId); s.Commit(); }
+rem ps     ((IPersistFile)l).Save(lnk, true);
+rem ps   }
+rem ps }
+rem ps '@
+rem ps $self = $env:LOOKOUT_SELF; $dir = [IO.Path]::GetDirectoryName($self); $ico = Join-Path $dir 'lookout.ico'
+rem ps if (-not (Test-Path -LiteralPath $ico)) {
+rem ps   $m = [regex]::Match([IO.File]::ReadAllText((Join-Path $dir 'lookout.html')), 'id="launcher-ico">\s*([A-Za-z0-9+/=]+)')
+rem ps   if ($m.Success) { [IO.File]::WriteAllBytes($ico, [Convert]::FromBase64String($m.Groups[1].Value)) }
+rem ps }
+rem ps $name = 'Lookout 2000'; if ($env:LOOKOUT_SC_ARGS -match 'Demo') { $name = 'Lookout 2000 Demo' }
+rem ps # No console window: conhost --headless. cmd /c call "path" keeps the quotes as they are (a /c string that starts
+rem ps # with a quote loses them, and conhost re-splits the line), so folders with spaces, & or ( ) work.
+rem ps $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+rem ps $cmdArgs = '--headless "' + $env:ComSpec + '" /d /c call "' + $self + '" -Hidden' + $env:LOOKOUT_SC_ARGS
+rem ps $found = @()
+rem ps for ($i = 0; $i -lt 60 -and -not $found; $i++) {
+rem ps   $found = @(foreach ($w in [LookoutLnk]::Windows('Lookout 2000')) {
+rem ps     $wpid, $hwnd, $id = $w -split '[|]', 3
+rem ps     $exe = $null; try { $exe = (Get-Process -Id ([int]$wpid)).Path } catch { }
+rem ps     if ($exe -and $exe -ne $env:LOOKOUT_BROWSER_EXE) { continue }
+rem ps     [pscustomobject]@{ Window = [long]$hwnd; Id = $id }
+rem ps   })
+rem ps   if (-not $found) { Start-Sleep -Milliseconds 500 }
+rem ps }
+rem ps foreach ($w in $found) { [LookoutLnk]::SetRelaunch($w.Window, '"' + $conhost + '" ' + $cmdArgs, $name, $ico + ',0') }
+rem ps # Pinned buttons and shortcuts that an older launcher made for this same lookout.cmd (same taskbar ID, run through
+rem ps # cmd or conhost, same -Demo or not) are rewritten to the current command, so nobody has to pin again. Other
+rem ps # copies of Lookout can share the taskbar ID (it is shortened in the middle), hence the check on this file's path.
+rem ps if ($found) {
+rem ps   $wsh = New-Object -ComObject WScript.Shell; $shell = New-Object -ComObject Shell.Application
+rem ps   $links = @(Get-ChildItem -LiteralPath (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned') -Recurse -Filter '*.lnk' -ErrorAction SilentlyContinue)
+rem ps   $links += @(Get-ChildItem -LiteralPath @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) -Filter '*.lnk' -ErrorAction SilentlyContinue)
+rem ps   foreach ($f in $links) {
+rem ps     try {
+rem ps       $l = $wsh.CreateShortcut($f.FullName)
+rem ps       if ($l.TargetPath -notmatch '[\\/](cmd|conhost)[.]exe$' -or -not $l.Arguments.Contains($self)) { continue }
+rem ps       if (($l.TargetPath -eq $conhost -and $l.Arguments -eq $cmdArgs) -or (($l.Arguments -match '-Demo') -ne ($cmdArgs -match '-Demo'))) { continue }
+rem ps       if ($shell.Namespace($f.DirectoryName).ParseName($f.Name).ExtendedProperty('System.AppUserModel.ID') -ne $found[0].Id) { continue }
+rem ps       [LookoutLnk]::Save($f.FullName, $conhost, $cmdArgs, $dir, $ico, 'Lookout 2000', $found[0].Id)
+rem ps     } catch { }
+rem ps   }
+rem ps }
+rem ps if (-not $env:LOOKOUT_SHORTCUT) { return }
+rem ps $appId = $null; if ($found) { $appId = $found[0].Id }
+rem ps foreach ($place in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+rem ps   $lnk = Join-Path $place ($name + '.lnk')
+rem ps   [LookoutLnk]::Save($lnk, $conhost, $cmdArgs, $dir, $ico, 'Lookout 2000', $appId)
+rem ps   Write-Host "Lookout 2000: shortcut $lnk"
+rem ps }
+rem ps if ($appId) { Write-Host '              Right-click it > Pin to taskbar (or Pin to Start). The Lookout window groups under the pinned button.' }
+rem ps else { Write-Host '              No Lookout window appeared within 30 s, so the shortcut has no taskbar ID: pinning it works, but the window gets a button of its own. Run -Shortcut again while Lookout is open.' }
 </script>
 <script type="text/plain" id="launcher-sh">
 #!/usr/bin/env bash
@@ -518,6 +667,12 @@ if defined KIOSK (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% -
 #   ./lookout.sh --kiosk         fullscreen, no browser UI (Alt+F4 / Cmd+Q to quit)
 #   ./lookout.sh --grayscale     grayscale font antialiasing instead of subpixel colour fringes (--disable-lcd-text)
 #   ./lookout.sh --dry-run       print the command line only
+#   ./lookout.sh mailto:a@b.c    open a new message (this is what the desktop runs for mailto: links)
+#   ./lookout.sh --register-mailto   make Lookout the default mail client (xdg-mime; XFCE's Mail Reader too)
+#
+# Firefox / LibreWolf (Linux, needs Node.js): used when no Chromium-family browser is found, or with
+# LOOKOUT_BROWSER=librewolf. They have no equivalent of the flags below, so the mail bridge serves the page at
+# http://127.0.0.1:<port>/ and makes its cross-origin requests (DECISIONS L16). Dedicated profile: .lookout-firefox/.
 #
 # Uses exactly the DECISIONS.md L1 flag set with a DEDICATED profile next to this script (.lookout-profile/):
 #   --disable-web-security            Microsoft's /devicecode endpoint and many JMAP servers send no CORS headers;
@@ -531,20 +686,24 @@ if defined KIOSK (start "" "%BROWSER%" "--user-data-dir=%PROFILE_DIR%" %FLAGS% -
 #   --disable-sync                    nothing synced into this profile
 #   --disable-component-update        no component downloads (Edge AI models, Wallet, Shopping, Widevine, ...)
 #   --disable-extensions              no extensions in this profile
+#   --test-type                       no "unsupported command-line flag: --disable-web-security" bar on top of the window
 # SECURITY: --disable-web-security turns off the same-origin policy for this profile. Never browse other sites
 # with it and never sign in to anything in it; sign in to your mail provider from your everyday browser
 # (device code / paste-back, see README.md). The dedicated profile keeps the rest of your browsing safe.
 #
-# Browser: google-chrome, then chromium / chromium-browser, then microsoft-edge (override: LOOKOUT_BROWSER=/path).
+# Browser: google-chrome, then chromium / chromium-browser, then microsoft-edge, then (not macOS) librewolf / firefox
+# (override: LOOKOUT_BROWSER=/path).
 # Mail bridge (IMAP/SMTP, DECISIONS L13): if `node` is on PATH, lookout-bridge.mjs is started in the background first. It
 # listens on 127.0.0.1 only, publishes its port and token in .lookout-profile/bridge.json and exits after the browser closes.
 set -euo pipefail
 
-DEMO=0; KIOSK=0; GRAY=0; DRY=0
+DEMO=0; KIOSK=0; GRAY=0; DRY=0; MAILTO=""; REGISTER=0
 for a in "$@"; do
   case "$a" in
-    --demo) DEMO=1 ;; --kiosk) KIOSK=1 ;; --grayscale) GRAY=1 ;; --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    --demo) DEMO=1 ;; --kiosk) KIOSK=1 ;; --grayscale) GRAY=1 ;; --dry-run) DRY=1 ;; --register-mailto) REGISTER=1 ;;
+    mailto:*|MAILTO:*) MAILTO="$a" ;;
+    [!-]*@*) MAILTO="mailto:$a" ;;          # XFCE's Mail Reader helper (exo-open) passes the address without mailto:
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "lookout.sh: unknown option $a" >&2; exit 2 ;;
   esac
 done
@@ -553,6 +712,59 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 HTML="$DIR/lookout.html"
 PROFILE="$DIR/.lookout-profile"
 [ -f "$HTML" ] || { echo "lookout.sh: $HTML not found" >&2; exit 1; }
+# Percent-encodes everything everything outside [A-Za-z0-9/._~-].
+urlencode_path() {
+  local LC_ALL=C s="$1" out="" c i
+  for (( i = 0; i < ${#s}; i++ )); do
+    c="${s:i:1}"
+    case "$c" in
+      [A-Za-z0-9/._~-]) out+="$c" ;;
+      *) out+="$(printf '%%%02X' "'$c")" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
+# ---- --register-mailto: a .desktop entry for mailto: links (xdg-open, browsers) and an XFCE "Mail Reader" helper
+# (Settings › Default Applications, exo-open). Both run this script with the mailto: address.
+if [ "$REGISTER" = 1 ]; then
+  APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"; HELPERS="${XDG_DATA_HOME:-$HOME/.local/share}/xfce4/helpers"
+  mkdir -p "$APPS" "$HELPERS" "${XDG_CONFIG_HOME:-$HOME/.config}/xfce4"
+  ESC="${DIR//\\/\\\\}"; ESC="${ESC//\"/\\\"}"
+  cat > "$APPS/lookout2000.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Lookout 2000
+GenericName=Mail Client
+Comment=Read and write e-mail
+Exec="$ESC/lookout.sh" %u
+Icon=$DIR/lookout.ico
+Terminal=false
+Categories=Network;Email;
+MimeType=x-scheme-handler/mailto;
+StartupWMClass=lookout2000
+DESKTOP
+  cat > "$HELPERS/lookout2000.desktop" <<HELPER
+[Desktop Entry]
+NoDisplay=true
+Version=1.0
+Type=X-XFCE-Helper
+X-XFCE-Category=MailReader
+X-XFCE-Commands="$ESC/lookout.sh"
+X-XFCE-CommandsWithParameter="$ESC/lookout.sh" "%s"
+Icon=$DIR/lookout.ico
+Name=Lookout 2000
+HELPER
+  RC="${XDG_CONFIG_HOME:-$HOME/.config}/xfce4/helpers.rc"
+  if [ -f "$RC" ] && grep -q '^MailReader=' "$RC"; then sed -i 's/^MailReader=.*/MailReader=lookout2000/' "$RC"; else echo 'MailReader=lookout2000' >> "$RC"; fi
+  command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" 2>/dev/null || true
+  if command -v xdg-mime >/dev/null 2>&1; then xdg-mime default lookout2000.desktop x-scheme-handler/mailto; else echo "lookout.sh: xdg-mime not found (install xdg-utils); only XFCE's Mail Reader was set" >&2; fi
+  echo "Lookout 2000 is now the default mail client:"
+  echo "  $APPS/lookout2000.desktop (x-scheme-handler/mailto)"
+  echo "  $HELPERS/lookout2000.desktop + $RC (XFCE Mail Reader)"
+  echo "Test it with: xdg-open 'mailto:someone@example.com?subject=Hello'"
+  exit 0
+fi
 
 BROWSER="${LOOKOUT_BROWSER:-}"
 if [ -z "$BROWSER" ]; then
@@ -567,28 +779,87 @@ if [ -z "$BROWSER" ] && [ "$(uname -s)" = "Darwin" ]; then
     if [ -x "$app" ]; then BROWSER="$app"; break; fi
   done
 fi
-[ -n "$BROWSER" ] || { echo "lookout.sh: no google-chrome / chromium / chromium-browser / microsoft-edge found (set LOOKOUT_BROWSER)" >&2; exit 1; }
-
-# Absolute file:// URL built from this script's directory, percent-encoding everything outside [A-Za-z0-9/._~-].
-urlencode_path() {
-  local LC_ALL=C s="$1" out="" c i
-  for (( i = 0; i < ${#s}; i++ )); do
-    c="${s:i:1}"
-    case "$c" in
-      [A-Za-z0-9/._~-]) out+="$c" ;;
-      *) out+="$(printf '%%%02X' "'$c")" ;;
-    esac
+if [ -z "$BROWSER" ] && [ "$(uname -s)" != "Darwin" ]; then
+  for b in librewolf firefox firefox-esr; do
+    if command -v "$b" >/dev/null 2>&1; then BROWSER="$(command -v "$b")"; break; fi
   done
-  printf '%s' "$out"
-}
+fi
+[ -n "$BROWSER" ] || { echo "lookout.sh: no google-chrome / chromium / chromium-browser / microsoft-edge / librewolf / firefox found (set LOOKOUT_BROWSER)" >&2; exit 1; }
+
+# ---- Firefox / LibreWolf (DECISIONS L16). The bridge serves the page on a port kept in .lookout-firefox/port (the
+# saved mail belongs to the page's address), and the profile gets prefs that keep that mail: LibreWolf clears site
+# data on shutdown and resistFingerprinting shows every time in UTC. userChrome.css hides the tab and address bars,
+# like Chromium's --app window (quit with Ctrl+Q). --grayscale does not apply here.
+case "$(basename "$BROWSER")" in
+  *firefox*|*librewolf*|*waterfox*|*floorp*)
+    FFP="$DIR/.lookout-firefox"
+    NODE="$(command -v node || true)"
+    [ -n "$NODE" ] || { echo "lookout.sh: $(basename "$BROWSER") needs Node.js 18 or newer: the mail bridge (lookout-bridge.mjs) serves Lookout to it. Install Node.js, or use Chrome / Chromium / Edge." >&2; exit 1; }
+    BRIDGE=("$NODE" "$DIR/lookout-bridge.mjs" --state "$FFP/bridge.json" --serve "$DIR" --port-file "$FFP/port" --watch-profile "$FFP" --detach)
+    FARGS=(--profile "$FFP" --name lookout2000 --class Lookout2000)
+    [ "$KIOSK" = 1 ] && FARGS+=(--kiosk)
+    Q=""; [ "$DEMO" = 1 ] && Q="?view=demo"
+    [ -n "$MAILTO" ] && Q="${Q:-?}${Q:+&}mailto=$(urlencode_path "$MAILTO")"
+    if [ "$DRY" = 1 ]; then printf '%q ' "${BRIDGE[@]}"; echo; printf '%q ' "$BROWSER" "${FARGS[@]}"; echo "http://127.0.0.1:<port>/lookout.html$Q"; exit 0; fi
+    mkdir -p "$FFP/chrome"
+    cat > "$FFP/user.js" <<'PREFS'
+// Written by lookout.sh on every start (edits are overwritten).
+user_pref("privacy.sanitize.sanitizeOnShutdown", false);
+user_pref("privacy.clearOnShutdown.cookies", false);
+user_pref("privacy.clearOnShutdown.offlineApps", false);
+user_pref("privacy.clearOnShutdown_v2.cookiesAndStorage", false);
+user_pref("network.cookie.lifetimePolicy", 0);
+user_pref("browser.privatebrowsing.autostart", false);
+user_pref("privacy.resistFingerprinting", false);
+user_pref("dom.disable_open_during_load", false);
+user_pref("dom.disable_window_move_resize", false);
+user_pref("dom.allow_scripts_to_close_windows", true);
+user_pref("browser.link.open_newwindow.restriction", 2);
+user_pref("media.autoplay.default", 0);
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("browser.tabs.inTitlebar", 0);
+user_pref("browser.tabs.warnOnClose", false);
+user_pref("browser.warnOnQuit", false);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.startup.page", 0);
+user_pref("browser.startup.homepage", "about:blank");
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("startup.homepage_welcome_url", "");
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.firstRunURL", "");
+user_pref("signon.rememberSignons", false);
+user_pref("browser.translations.automaticallyPopup", false);
+PREFS
+    cat > "$FFP/chrome/userChrome.css" <<'CSS'
+/* Written by lookout.sh: an app window without tab and address bars (Ctrl+Q quits). */
+#TabsToolbar, #nav-bar, #PersonalToolbar, #toolbar-menubar { visibility: collapse !important; }
+CSS
+    PORT="$("${BRIDGE[@]}")" || exit 1
+    exec "$BROWSER" "${FARGS[@]}" "http://127.0.0.1:$PORT/lookout.html$Q"
+    ;;
+esac
+
 URL="file://$(urlencode_path "$HTML")"
 [ "$DEMO" = 1 ] && URL="$URL?view=demo"
+[ -n "$MAILTO" ] && { case "$URL" in *\?*) URL="$URL&";; *) URL="$URL?";; esac; URL="${URL}mailto=$(urlencode_path "$MAILTO")"; }
 
 ARGS=(--user-data-dir="$PROFILE" --no-first-run --no-default-browser-check
       --disable-web-security --allow-file-access-from-files --disable-popup-blocking
-      --disable-features=msImplicitSignin --disable-sync --disable-component-update --disable-extensions)
+      --disable-features=msImplicitSignin --disable-sync --disable-component-update --disable-extensions --test-type)
 [ "$GRAY" = 1 ] && ARGS+=(--disable-lcd-text)    # DECISIONS L12: smoother, no colour fringes
-if [ "$KIOSK" = 1 ]; then ARGS+=(--kiosk "$URL"); else ARGS+=(--start-maximized --app="$URL"); fi
+# Window size: the browser writes the window's last bounds and maximized state to Default/Preferences when it closes
+# (app_window_placement, under the page's path split at every dot) but does not read them back for this window, so
+# they are passed here as --window-position / --window-size. Maximized, first start or no Node: --start-maximized
+# (ignored by the browser when a position or size is given).
+PLACE=(--start-maximized)
+if command -v node >/dev/null 2>&1 && [ -f "$PROFILE/Default/Preferences" ]; then
+  read -r -a PLACE < <(node -e 'let n = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).browser?.app_window_placement;
+    for (const k of ("_" + new URL(process.argv[2]).pathname).split(".")) n = n?.[k];
+    console.log(n?.right > n?.left && !n.maximized ? `--window-position=${n.left},${n.top} --window-size=${n.right - n.left},${n.bottom - n.top}` : "--start-maximized")' \
+    "$PROFILE/Default/Preferences" "file://$(urlencode_path "$HTML")" 2>/dev/null || echo --start-maximized)
+fi
+if [ "$KIOSK" = 1 ]; then ARGS+=(--kiosk "$URL"); else ARGS+=("${PLACE[@]}" --app="$URL"); fi
 
 NODE="$(command -v node || true)"; BRIDGE=()
 if [ -n "$NODE" ] && [ -f "$DIR/lookout-bridge.mjs" ]; then BRIDGE=("$NODE" "$DIR/lookout-bridge.mjs" --state "$PROFILE/bridge.json" --watch-profile "$PROFILE"); fi
@@ -609,6 +880,7 @@ exec "$BROWSER" "${ARGS[@]}"
 // Zero dependencies, Node >= 18. The launchers start it automatically when `node` is on PATH.
 //
 //   node lookout-bridge.mjs --state <profile>/bridge.json [--watch-profile <profile>] [--detach] [--any-port] [--ca <pem>]
+//                           [--serve <dir> --port-file <file>]
 //
 //   --state FILE          where to publish {port, token, pid}. The launchers use .lookout-profile/bridge.json,
 //                         which the page reads with its file:// access; ordinary web pages cannot read it.
@@ -617,12 +889,21 @@ exec "$BROWSER" "${ARGS[@]}"
 //                         (lookout.cmd uses this: a batch file cannot start a hidden process by itself)
 //   --any-port            allow any destination port (tests). Default: 143 993 25 465 587 2525 only.
 //   --ca FILE             also trust this CA certificate (tests use a self-signed mail server)
+//   --serve DIR           also serve DIR/lookout.html at http://127.0.0.1:PORT/lookout.html (DECISIONS L16: browsers
+//                         without Chromium's launch flags, i.e. Firefox / LibreWolf). The page then reads
+//                         /.lookout-profile/bridge.json from the bridge itself and sends its cross-origin requests
+//                         through POST /fetch, which makes them from Node: no CORS, no Origin header.
+//   --port-file FILE      with --serve: listen on the port saved in FILE (saved there on the first run). The page's
+//                         saved mail and settings belong to its address, so the port has to stay the same.
+//                         With --detach, the parent waits until the bridge answers and prints its port.
 //
 // Security: listens on 127.0.0.1 only, on a random port. Every connection needs the random per-run token;
 // requests from http(s) pages (Origin header) and with a foreign Host header (DNS rebinding) are refused, and
 // only mail ports are reachable. TLS to the mail server is made HERE, with Node's default certificate checks
 // (its bundled Mozilla CA list, plus --ca): the page ↔ bridge hop is plain WebSocket on the loopback interface.
-// Nothing is logged or stored.
+// Nothing is logged or stored. With --serve, the page and /.lookout-profile/bridge.json are served only with this
+// bridge's own Host header, bridge.json and /fetch only to same-origin requests (Sec-Fetch-Site / Origin), and
+// /fetch also needs the token; no response carries CORS headers, so other sites cannot read any of it.
 //
 // Protocol: ws://127.0.0.1:PORT/tcp?token=T&host=H&port=P&tls=1|0
 //   bridge → page, first text frame: {"ok":true,"tls":bool,"cert":{...}} or {"ok":false,"code","message"}
@@ -642,6 +923,8 @@ const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1
 const STATE = opt('--state');
 const WATCH = opt('--watch-profile');
 const ANY_PORT = argv.includes('--any-port');
+const SERVE = opt('--serve') ? path.resolve(opt('--serve')) : null;
+const PORT_FILE = opt('--port-file');
 const CA = opt('--ca') ? [...tls.rootCertificates, fs.readFileSync(opt('--ca'), 'utf8')] : undefined;
 const PORTS = new Set([143, 993, 25, 465, 587, 2525]);
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
@@ -649,19 +932,25 @@ const token = crypto.randomBytes(24).toString('base64url');
 const tokenBuf = Buffer.from(token);
 const goodToken = (t) => { const b = Buffer.from(String(t || '')); return b.length === tokenBuf.length && crypto.timingSafeEqual(b, tokenBuf); };
 if (!STATE) { console.error('lookout-bridge: --state <file> is required'); process.exit(2); }
-if (argv.includes('--detach')) {          // a copy of this bridge, detached, no console window (windowsHide), then exit
-  spawn(process.execPath, [fileURLToPath(import.meta.url), ...argv.filter((a) => a !== '--detach')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-  process.exit(0);
-}
+const DETACH = argv.includes('--detach');
 
 // ---- single instance per state file: if the published bridge still answers, leave it running and exit
-async function alreadyRunning() {
-  let s = null; try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return false; }
-  if (!s || !s.port || !s.token) return false;
+async function alreadyRunning() {    // → the running bridge's state, or null
+  let s = null; try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return null; }
+  if (!s || !s.port || !s.token) return null;
   return new Promise((res) => {
-    const r = http.get({ host: '127.0.0.1', port: s.port, path: `/ping?token=${encodeURIComponent(s.token)}`, timeout: 1500 }, (x) => { let d = ''; x.on('data', (c) => { d += c; }); x.on('end', () => res(x.statusCode === 200 && d.startsWith('lookout-bridge'))); });
-    r.on('error', () => res(false)); r.on('timeout', () => { r.destroy(); res(false); });
+    const r = http.get({ host: '127.0.0.1', port: s.port, path: `/ping?token=${encodeURIComponent(s.token)}`, timeout: 1500 }, (x) => { let d = ''; x.on('data', (c) => { d += c; }); x.on('end', () => res(x.statusCode === 200 && d.startsWith('lookout-bridge') ? s : null)); });
+    r.on('error', () => res(null)); r.on('timeout', () => { r.destroy(); res(null); });
   });
+}
+if (DETACH) {          // a copy of this bridge, detached, no console window (windowsHide), then exit
+  spawn(process.execPath, [fileURLToPath(import.meta.url), ...argv.filter((a) => a !== '--detach')], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  if (!SERVE) process.exit(0);
+  for (let i = 0; i < 100; i++) {           // --serve: the launcher needs the port, so wait until the bridge answers
+    await new Promise((r) => setTimeout(r, 100));
+    const s = await alreadyRunning(); if (s && s.serve) { console.log(s.port); process.exit(0); }
+  }
+  console.error(`lookout-bridge: the bridge did not start (is the port in ${PORT_FILE} used by another program?)`); process.exit(1);
 }
 
 // ---- minimal RFC 6455 server side (client frames are masked, ours are not)
@@ -736,16 +1025,76 @@ function bridge(ws, host, port, useTls) {
   ws.on('close', () => { open--; if (up) up.destroy(); });
 }
 
+let myPort = 0;
+const ownOrigin = () => `http://127.0.0.1:${myPort}`;
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
-  if (u.pathname === '/ping' && goodToken(u.searchParams.get('token'))) { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('lookout-bridge 1'); return; }
-  res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found');
+  const send = (code, type, body, extra = {}) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra }); res.end(body); };
+  if (u.pathname === '/ping' && goodToken(u.searchParams.get('token'))) return send(200, 'text/plain', 'lookout-bridge 1');
+  if (!SERVE) return send(404, 'text/plain', 'not found');
+  // ---- --serve (DECISIONS L16). Only our own address: a foreign Host is DNS rebinding, and localhost would be
+  // another origin with an empty mailbox, so it is sent to 127.0.0.1.
+  const hostHdr = req.headers.host || '';
+  if (/^localhost:\d+$/i.test(hostHdr) && req.method === 'GET') return send(301, 'text/plain', '', { Location: `${ownOrigin()}${u.pathname}${u.search}` });
+  if (hostHdr !== `127.0.0.1:${myPort}`) return send(403, 'text/plain', 'Forbidden');
+  const site = lcHeader(req.headers['sec-fetch-site']); const origin = req.headers.origin;
+  const sameOrigin = (!site || site === 'same-origin') && (!origin || origin === ownOrigin());
+  if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/lookout.html')) {
+    if (u.pathname === '/') return send(302, 'text/plain', '', { Location: '/lookout.html' });
+    fs.readFile(path.join(SERVE, 'lookout.html'), (e, b) => (e ? send(404, 'text/plain', 'lookout.html not found') : send(200, 'text/html; charset=utf-8', b, { 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' })));
+    return;
+  }
+  if (req.method === 'GET' && (u.pathname === '/lookout.ico' || u.pathname === '/favicon.ico')) {
+    fs.readFile(path.join(SERVE, 'lookout.ico'), (e, b) => (e ? send(404, 'text/plain', 'not found') : send(200, 'image/x-icon', b)));
+    return;
+  }
+  if (u.pathname === '/.lookout-profile/bridge.json' && req.method === 'GET') {
+    if (!sameOrigin) return send(403, 'text/plain', 'Forbidden');
+    return send(200, 'application/json', JSON.stringify({ port: myPort, token, serve: true }));
+  }
+  if (u.pathname === '/fetch' && req.method === 'POST') {
+    if (!sameOrigin) return send(403, 'text/plain', 'Forbidden');
+    if (!goodToken(req.headers['x-lookout-token'])) return send(599, 'application/json', JSON.stringify({ code: 'TOKEN', message: 'wrong bridge token' }), { 'X-Lookout-Error': 'TOKEN' });
+    return forward(req, res);
+  }
+  send(404, 'text/plain', 'not found');
 });
+
+// ---- POST /fetch: the page's cross-origin request, made from Node (no same-origin policy, no Origin header, like
+// Chromium with --disable-web-security; DECISIONS L1). Request: X-Lookout-Url, X-Lookout-Method, X-Lookout-Headers
+// (encodeURIComponent of a JSON object), body = the request body. Response: the server's status, headers and body.
+// A failure to reach the server answers 599 with X-Lookout-Error and {code, message}; the page turns that back into
+// a network error.
+const HOP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'content-encoding', 'content-length', 'set-cookie', 'set-cookie2', 'upgrade', 'proxy-authenticate', 'trailer', 'te', 'alt-svc', 'strict-transport-security', 'access-control-allow-origin', 'access-control-allow-credentials', 'access-control-expose-headers']);
+const DROP_REQ = new Set(['host', 'origin', 'referer', 'cookie', 'connection', 'content-length', 'transfer-encoding', 'accept-encoding']);
+async function forward(req, res) {
+  const fail = (code, message) => { if (res.headersSent) { res.destroy(); return; } res.writeHead(599, { 'Content-Type': 'application/json', 'X-Lookout-Error': code, 'Cache-Control': 'no-store' }); res.end(JSON.stringify({ code, message })); };
+  let target; try { target = new URL(String(req.headers['x-lookout-url'] || '')); } catch { return fail('BADURL', 'not a URL'); }
+  if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail('BADURL', `${target.protocol} is not allowed`);
+  const method = String(req.headers['x-lookout-method'] || 'GET').toUpperCase();
+  if (!/^[A-Z]{1,16}$/.test(method)) return fail('BADMETHOD', 'bad method');
+  let hdrs = {}; try { hdrs = JSON.parse(decodeURIComponent(String(req.headers['x-lookout-headers'] || '%7B%7D'))); } catch { return fail('BADHEADERS', 'bad X-Lookout-Headers'); }
+  const headers = {}; for (const [k, v] of Object.entries(hdrs)) if (!DROP_REQ.has(k.toLowerCase()) && !/^(sec-|proxy-)/i.test(k)) headers[k] = String(v);
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const body = method === 'GET' || method === 'HEAD' ? undefined : Buffer.concat(chunks);
+  const ac = new AbortController(); res.on('close', () => { if (!res.writableFinished) ac.abort(); });
+  open++;
+  try {
+    const r = await fetch(target, { method, headers, body, redirect: 'follow', signal: ac.signal });
+    const out = { 'Cache-Control': 'no-store', 'X-Lookout-Url': encodeURIComponent(r.url) };
+    r.headers.forEach((v, k) => { if (!HOP.has(k)) out[k] = v; });
+    res.writeHead(r.status, out);
+    if (r.body) for await (const c of r.body) { if (!res.write(c)) await new Promise((ok) => res.once('drain', ok)); }
+    res.end();
+  } catch (e) {
+    const c = e && e.cause; fail((c && c.code) || (e && e.name === 'AbortError' ? 'ABORTED' : 'FETCH'), (c && c.message) || (e && e.message) || String(e));
+  } finally { open--; }
+}
 server.on('upgrade', (req, sock, head) => {
   const deny = (code, why) => { sock.end(`HTTP/1.1 ${code} ${why}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n`); };
   const u = new URL(req.url, 'http://127.0.0.1'); const origin = req.headers.origin;
   if (u.pathname !== '/tcp' || !goodToken(u.searchParams.get('token'))) return deny(403, 'Forbidden');
-  if (origin && origin !== 'null' && !origin.startsWith('file://')) return deny(403, 'Forbidden');              // only file:// pages
+  if (origin && origin !== 'null' && !origin.startsWith('file://') && !(SERVE && origin === ownOrigin())) return deny(403, 'Forbidden');   // only file:// pages (and our own, --serve)
   if (!/^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(req.headers.host || '')) return deny(403, 'Forbidden');     // DNS rebinding
   const host = u.searchParams.get('host') || ''; const port = Number(u.searchParams.get('port'));
   if (!host || !/^[A-Za-z0-9.:\-[\]]+$/.test(host) || !(port > 0 && port < 65536)) return deny(400, 'Bad Request');
@@ -757,19 +1106,28 @@ server.on('upgrade', (req, sock, head) => {
 });
 const lcHeader = (v) => String(v || '').toLowerCase();
 
-// ---- exit when the browser that uses the profile has gone (Windows: lockfile held open; else SingletonLock → pid)
+// ---- exit when the browser that uses the profile has gone. Windows: Chromium's lockfile held open. Elsewhere a
+// symlink whose target ends in the browser's pid: Chromium's SingletonLock ("host-pid") or Firefox's lock ("ip:+pid").
 function browserAlive(dir) {
   const lf = path.join(dir, 'lockfile');
   if (process.platform === 'win32') { if (!fs.existsSync(lf)) return false; try { fs.closeSync(fs.openSync(lf, 'r+')); return false; } catch (e) { return e.code === 'EBUSY' || e.code === 'EPERM'; } }
-  try { const t = fs.readlinkSync(path.join(dir, 'SingletonLock')); const pid = Number(t.split('-').pop()); if (!pid) return true; process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+  for (const name of ['SingletonLock', 'lock']) {
+    let t; try { t = fs.readlinkSync(path.join(dir, name)); } catch { continue; }
+    const m = /(\d+)$/.exec(t); if (!m) return true;
+    try { process.kill(Number(m[1]), 0); return true; } catch (e) { if (e.code === 'EPERM') return true; }
+  }
+  return false;
 }
 function cleanup() { try { const s = JSON.parse(fs.readFileSync(STATE, 'utf8')); if (s.token === token) fs.unlinkSync(STATE); } catch {} }
 
 if (await alreadyRunning()) process.exit(0);
-server.listen(0, '127.0.0.1', () => {
-  const { port } = server.address();
+let want = 0; if (PORT_FILE) { try { want = Number(fs.readFileSync(PORT_FILE, 'utf8').trim()) || 0; } catch {} }
+server.on('error', (e) => { console.error(`lookout-bridge: cannot listen on 127.0.0.1:${want || 'any'}: ${e.message}`); process.exit(1); });
+server.listen(want, '127.0.0.1', () => {
+  const { port } = server.address(); myPort = port;
+  if (PORT_FILE && !want) { fs.mkdirSync(path.dirname(path.resolve(PORT_FILE)), { recursive: true }); fs.writeFileSync(PORT_FILE, `${port}\n`); }
   fs.mkdirSync(path.dirname(path.resolve(STATE)), { recursive: true });
-  const tmp = `${STATE}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify({ port, token, pid: process.pid, started: new Date().toISOString() })); fs.renameSync(tmp, STATE);
+  const tmp = `${STATE}.${process.pid}.tmp`; fs.writeFileSync(tmp, JSON.stringify({ port, token, pid: process.pid, started: new Date().toISOString(), ...(SERVE ? { serve: true } : {}) })); fs.renameSync(tmp, STATE);
   console.log(`lookout-bridge listening on 127.0.0.1:${port}`);
   if (WATCH) {
     let misses = 0;
@@ -778,6 +1136,9 @@ server.listen(0, '127.0.0.1', () => {
 });
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { cleanup(); process.exit(0); });
 process.on('exit', cleanup);
+</script>
+<script type="text/plain" id="launcher-ico">
+AAABAAoAEBAAAAEAIACWAAAApgAAABQUAAABACAAswEAADwBAAAYGAAAAQAgAKgBAADvAgAAHh4AAAEAIAB2AgAAlwQAACAgAAABACAA4wAAAA0HAAAkJAAAAQAgADoCAADwBwAAKCgAAAEAIACnAgAAKgoAADAwAAABACAAKgEAANEMAABAQAAAAQAgAGYBAAD7DQAAAAAAAAEAIAC5BQAAYQ8AAIlQTkcNChoKAAAADUlIRFIAAAAQAAAAEAgGAAAAH/P/YQAAAF1JREFUeNpjYBgF6OA/EiZFDqLAKm8pHKMpxCeHVxEcEzIARQFMETY2LkNwKcDqAnQDMCQJhQG6mv94MLYYwFDzf9mpD3DM8P8/hEYzAJ8aFEm4IjwGoKuh2AsDCwD+fuBHmEI3TwAAAABJRU5ErkJggolQTkcNChoKAAAADUlIRFIAAAAUAAAAFAgGAAAAjYkdDQAAAXpJREFUeNrtkzFLw1AUhS/aplqKFkFBbR1KQSNBiqaUSmjrJupkVBzFSUEUB7dAhf4OHQRdOvgTRLo5uPYHqCB0UFwyOFw58eWRvLTYsYMXDjzuPed79wVC9F8DXztE1CIiJqIOER0QUSowT4leR3haItO10kMx7WWuvMuG7fD8xhnHEkmELAGCLPQwgwdeZJDtBrwcz+i8enorlS1ts9jkXoizJTvkGZvVMa+rsAwRfSztNyJAbISLIJxVIDLICoasxkTO5NLxVQQY3BrbqEBkkAXDh+WHtdH2wtZ5yKg8WUoFQsiCARaA7dzaYcRUPrnh6cI6IC4ROUIuepipfjDAApCn9Iq3TVACBj0EPg3O3kz1gyH8xHFthBdXLCmq1XimUOwJzBtF6U1aVZ4sVzyGBO4dOXz39ClFzHzx/M5mdTMCRO/68U169a9vtl9dj9ETCCHUD9BXCBjXEqwvWyHlDdM3NAPA5u+TzYgfDB9Y/0PB3yrdh3/A6wfG3FT89ZEfzwAAAABJRU5ErkJggolQTkcNChoKAAAADUlIRFIAAAAYAAAAGAgGAAAA4Hc9+AAAAW9JREFUeNrtlDFLw1AUhe8gFBRqlghFqx1c4mJAsOBQuggOTmbSKYt0E+nkUIiTru4KWdR/IRncXPIbBJ3rptuVE98NL8l7oQHHPDiQ5N5zP+5JCFF72vPfxyGiMRGlRMRKl0TkG3p9VZO+VHmdOgAaeM0bcX94kqnTdWFODL0JatIHjwKN6wApGvcn93xw8ZRp9/QGprmC+Eq4nqMmffAoSGob7i91lnn7cJKbRFoMBZX74MUMS6SUdNe9ikkAqEkcqxueEQCpWiXSsLxyGYDBct8fBlaAFmmofznxirtlNDSJSIRZmClfVIz198K7RQCxUi0As1RU6C2uX1bPP9KHO7IxnqFm80mMZFvfoGvtnUUNfH8Xo+MzDs6vclEUsTedsdvbtAJQ0z0701nmw6wCAA8eXt75+e0rFzFz8PnDt4+vVgBquif4+M58mKVBzABRE4CoAjBFJGoSkagS0QLC/2WgAQalP27tS25P7fkFL+vrBpgeU0MAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAHgAAAB4IBgAAADswrqIAAAI9SURBVHja7ZW/a1NRFMe/qYiYpIlpSarJIz6LkKYmMTUOoZSQxc2hEinSqsRF7VKoc1ToopvV7t10FfoHlIJL6VZQOhQEBycXqVV0Onqu9z3uS+7Ny3tDpxz4wv31/X5y73kQYFjDGtYJVB3Ac0VTA3imujz1IMAygFcAdv6ZSdGWXM9pPDm5t9Xl2ZHr5UHA82w6ly/T5RuPXMXSthNW1Xh4TZxRPZwhPfN+0BKA3aR1hapLL2l25a2rysIaRcctDtkG8B5ATIrH27zHZ1QPZ3AWZ8psYzX5F2aKDU+Ao6RVVJ/xg5SYJ3JFrYez5JmmCVoAcJi0pqn24M0gYI9MYM7iTM6WDH2fxiavawNUcOn2M6q114V43A/M4kzT95EHcJTIFqi+vOkLZqB7o/a6L5gzOZsZkiUqAqASiYxQ6tKM0Rz2qR1xNjOYJZmoREZOUcqu9jVqwF+kBgILuF0lZkk46Ewi7WviJ41nJh3oJwCjUjwWe2oLTGKWzACdjiap1Or0leyRI1v5Pmz31tmCbw6zXHAIacEB9X8QT6SocXPRo4sL9wjtNhVad2n8vOUL5jPdGRN37ouMq7eWBMMDPhsbpcWVNXq3992j1tffBCJ6/PkXPexs0FgmawTzHp/pzmh8+yMynh4cCwazXHD6Qr7HwOocHAv4i48/xHy6NmcEF6/NaTOeHP4UGa/3j8ScWb43VhX2xqp6bmzqsaqwPVbV0+OAWgUQVcBRuRb4q24GVFzzBxMPkTOsk6m/A2f/bl1UxNYAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAIAAAACAIBgAAAHN6evQAAACqSURBVHja7ZbRCYAwDEQ7l0O5lQ7jNG4QoX+2SXpJKqjkICDCPV4pLS0lk8lk9FAzT/dEAAr09njQsm63QQUcvTGEgRG3cqA3VaCbqIAKiQigEjAE/W8RGAKiAiMJK8C8BZoAVJ4hwEnAxcgx1CS8qxdvQZeAY6zXsMh5j8B+nN0Uojr1GxSwcsRSW2zKrICHoxY7kFNA4xBajmyBxvnkKfC+iGjGcy3zr1wqVWkSlUnKqwAAAABJRU5ErkJggolQTkcNChoKAAAADUlIRFIAAAAkAAAAJAgGAAAA4QCYmAAAAgFJREFUeNrtlr9Lw0AUx98gFCq2XeqixQouqYKi0KLU2MXNqZ0UCt3qJMW5aCcdu7kodNL/Qrq7ZHQsDs6KOAgOJy/cpZfL/Upstzz4Dg3vx+fy3rsGILXUUkstNWsrAEADADwAIJzwWdkivkx9+ViPPiskARoJyXiNDVBl6qOKH8WFGbLgdbdNNpv9QMJpVRa8VT4Wc3HxQ1sYPJ23kMmSjeMuObh4DGn79IZkckVZC0ItRh/0FeMxJ+amfjath2tMmFtxIsmYSrWWrAWhFpdqTWV8ftVhfgMTzA4ATNBZdjoNUEQ6IMxN/Sa0ptJ66LhYXFMm44Hw1eOb5EXboQVCYQ0K1dMBBYNoAyRrK2uHCWirFVoQ9WYtOy6pdu/nDoQ1sJZq47SbNesZMm1ccInpNmseQMLGBZetxy5A3WYZgHpsIeICYU3uwvSsB5lJuG0/AKDDtb5DnwW3vE1OccAJG2Y8uUmS/zTRxuE3Zc7JDfcUKKGMQAk0/ZFdyhNntx4RNBq+1qqHsYFk+bL1Iz9fcd/1ayqBzq/uyNPLZ0RAiK/+6zdxT86sgdBXlq/y9evna73/+DWlQO3LW2mwCPTw/MZDKYHQB31NQPgba8cC4jULIFFSIF3LeM2iZbyULWNDXdmraxV3qE35tEMdU1afsEnWfpBQpo/8pHlTS+1f9gd4MUVlqVVRcwAAAABJRU5ErkJggolQTkcNChoKAAAADUlIRFIAAAAoAAAAKAgGAAAAjP64bQAAAm5JREFUeNrtl7FrFEEUxh+GBBPkAidR8TZNguitKBqQAyubEGLpeRYiaGFAFAKmsgjc2lqc1ZHGlFqk8B+wsLOwsYnddsHGynR2z/vWmeXdZHZndr0QhHnwFbf73vd+NzNvlyUKESJEiBAhjjMWiCgmopSIWOiluu4bsaqRHqm6vlAXLhoZ7BmmptY8fNYcHnuqV+WVy+EuXF/lxc69XHPNljb/SUS9Ep+eyslqpAc8DchKKxnr4os317nz7B3f3nyf69qDhGfONLX5QQFkT93LclEjPeAJbwF5tQpgqlfOhNNaeTyQ5lil70S0rLSvVw5Crs0D3mIlU184NOCpmVleuvPEaqzlOFu5yjzQA71U7rIPIP49n73UKTWeFCCEXip33wWXHerp2QZfXt/0Bmy02mMDAM1HbW9A9EJPj6H7O7mYOJepBASQeW+x0/UGhOaakZxoazwfPUwPyw71cQKKoTtULGPRGD2Hhkg4PX/ey3CSZ1ALvVXNUDHlcANtduPRmxMDRG9RN9CQQ3nQb23s/AvgUPvVAURvMIBF+BWfozIZbwH5j8d2RL+NqniDRdRXB0TDU1PT5so1bGcaQm4VSDlg5HuOHEosT4X+hLz/M8DV+0+5u/HqiChJMrW3tjlaulIZEDU233hrO/dG71LAuw9f8O7nA/7w9dcREXOm7o/f/Hr3EzfPtaRJvwwQuaix+cJPe6M3GKyAoC+CMwHx++3Hb94riNwiXwmI32AwVtIP0JQB2K8LaKoQ0LXFUpYtTupusQlXuMWuIZGa5JBIOYekpr4UfILG6t6JPgdTxydjZPmmrgwYIkSIkvgDcOtFy2OsNgcAAAAASUVORK5CYIKJUE5HDQoaCgAAAA1JSERSAAAAMAAAADAIBgAAAFcC+YcAAADxSURBVHja7ZjLDcIwEERdF0XRFRRDNXSwSBw4gB3PfibY0oy0h0hoXh7YSnBriqIoiqIoChrrzIqdECQLZXSGQV4go3MOulxvPxMAMjrnsB4oALRgJ+/mDyTsaMkEOv8iMBy2gAvEEshIbC3ghnyDMp+pkNhaIARgC3gkqgBle8AjEC4/Q2AmYRsKWMk3z3wSo79EuhR8iyyTKBVwvgJT9oIRpuJ/AMySwHIC98dzOM3sM+/rpEAFCy7slQ6KIYEqFlw4Ku0UTwUqWa7SIYwggLIsW8xaQijLMsXMTYyy9BzIHGytJsA4Wjzl/FRRFCWWFyCGl6pjyZzgAAAAAElFTkSuQmCCiVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABLUlEQVR42u2Yyw3CMBAFXRdF0RUUQzV0YCQOSCAn9q73Y+F50l5IpDeeYEJSCiGEEEIIIYQQQogs9WD+pU8M4gUW3TcNYgUW3ecCo4WK7pMDXa635ngJcO4bhzkCGQBbtS8MqAdWJVc+SoAKZkBCHdnvBn1LC+hOtoApmAwB1hK2FjANkiXASoKbAItzvQWYQLRArM/3krC1ADOAzC0wI8FdQMSPoFaAafkKAqQSthVgXrqSgJ6ImijA/GFIwZKyeJfHYe23AAHBtz71u8CQLRAw3i9DxTwIQAAC2nN/PLtTav2a92dOArx4VEVnhZ9jRgK8eRCgLfstbR6bFBDBM114CpMgQMpTvUoztoCGBwEztx1BUchtUMPDH6GFFp8hAQErLTxDBCGEEEI2zQszHINA1RGT+gAAAABJRU5ErkJggolQTkcNChoKAAAADUlIRFIAAAEAAAABAAgGAAAAXHKoZgAABYBJREFUeNrt3ctNLEEQRNGxC6PwCozBGjwoJBYsEAugu6oyK86Vcsu0iMj73tC/xwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFxl3DSQHwKLo0jyg+IokvygOIokPyiOIskPiqNI8oPiKJL8oDiKJD8ojiLJD4qTXiT5QXECiyQ/KE9oieQHBSIA+UF50kokPygQAcgPypNWIvmhZoGenl9uGQWSHwE0Ks9dxVlYJPnJjwCqFmdBkeQnP8tfvTiTiyQ/+RFAh+JMKpL85Gf5OxVnQpHkJz8CCC5Q9SKNk/7lJwDL73tlyPd9EiCArn9hHicsPgHg+OU/6HzzSFx+EiCADleejW6LTwCIWf6FEhhdFj80PxBA+RtSlh0jAVj+mPJsksCouPjh+YEASt2iuuV4CMDyx5WngATG7sWXHwkQQPgDM+Rn+WPLQwAyTJeA8hCADC1/ZnEIQI7JElAcApBjqACUhgBkGSwBpSEAWYYKQGEIQJ7BElAYApBnqACUhQBkGiwBZSEAmYYKQFEIQK7BElAUApBrqACUhABkGywBJSEA2YYKQEEIQL7BElCQTQJIOkYCsPwEMPn3RgAkQACFl8oxE4DlDxWA4yYBAiAAx00Alj9NAI6dBAiAABw7AVj+tFI4fhIgAAJw/ARg+X0FcOwkQAAE4NgJwPI7Dei4SYAACMBxE4DldymwS4FJgADcDORmIAKw/G4HdjswCRCAB4J4IAgBWH4CIAASIAACIAACsPwEQAAkQAAEQAAEYPkJgABIgAAIgAAIwPITAAGQgMAJgABCBSBsAiCAYAkImwAIIFAAQiYAAggUgXAJgAACRSBUAiCAQBEIlQAI4PyuzFl8gRKAvrTqy73LL9B2ApjSAX1p1RdhBi7/1K+AetPrfwGCzBHAkj8C602gAARTevm3nAbWnx5/EBTguQIocSGY/hwuAIGUW/6Sl4LrUckeCY4ACIAAhGb5SSDy6kCBEQABEIDQLD8J+AogMAIgAAIQWuwpP6cGnQYUVtDFPi4SIgBBhVzi21YC+tXgXoD0oAre3HOUAPRrTncEdcYtvVES0K8GAjAEYOr3xy+BAAiAAAwBEAABGAIgAAIwBEAABGAIgAAIwBAAARCAIQACIABDAARAAIYA9IcADAEYAjAEYAjAEIAhAEMAhgAMARgCMARgCOD7vL69b5/HGJfm82cQgP407k9kcHcG+PWzCEB/GvYnMrgZAW4KMkYA+tNUABWDmxng4iCPF4D+NBVA5eBWBLgoyGMFoD9r+hMZ3MoAJwd5nAD0Z21/BEgABEAAeeGtDnBSiEcJQH/W90eABEAABJAX3tUQ//15BKA/hfojQAIgAALIDO+/IV7+PALQnyL9ESABEAAB5Ib31xBv+zwC0J8C/RHgL4O8/XMIQH+6C+C08H4KcupnhAtAf/b3R4A7S0IAprMAhOgrgP707o8ACYAACECIDcNzGlB/CIAACEB/XAqcGJ5LgfWHAAiAAPTH7cCJ4bkdWH8IgAAIQH88EiwxPI8E0x8CIAAC0B+PBU8LzmPB9ceLQYKD82IQ/fFqsODgvBpMf7wcNDg4LwfVH68HDw7O68H1p7cADAGYBwGYtstPAgRgCEAWBGBSl58ECMAQgEwIwKQuPwkQgCEA2RCASV1+EiAAQwAyIgCTuvwkQACGAGRFACZx8YmAAIzFJwICMBafCAjAWHwiIABj8YlA9wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaMkHkUqO9if2NocAAAAASUVORK5CYII=
 </script>
 <script>
 /*
@@ -803,7 +1164,7 @@ const PAGE_SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
  * ====================================================================================== */
 const APP = 'Lookout 2000';
 const VERSION = '1.0';
-const BUILD = '2026-11-10 · 7fd3778';
+const BUILD = '2026-11-30 · 75b9f66';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -873,6 +1234,9 @@ function bytesToB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 
 const b64ToBytes = (b64) => { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 const utf8 = (s) => new TextEncoder().encode(s);
 const b64url = (bytes) => bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// The program icon (lookout.ico, embedded as base64 above): window and taskbar icon instead of a blank page's globe.
+{ const ico = document.getElementById('launcher-ico'), fav = document.querySelector('link[rel=icon]');
+  if (ico && fav && ico.textContent.trim()) fav.href = `data:image/x-icon;base64,${ico.textContent.trim()}`; }
 const b64urlToBytes = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return b64ToBytes(s); };
 const b64urlToText = (s) => new TextDecoder().decode(b64urlToBytes(s));
 const blobToB64 = async (blob) => bytesToB64(new Uint8Array(await blob.arrayBuffer()));
@@ -1751,6 +2115,22 @@ function drawBig(ctx, name, ox, oy) {
     glyph(['..y..', '..y..', 'yyyyy', '..y..', '..y..'], 24, 1, '#FFFF00');
   }
 }
+// High DPI: the 16 px art is enlarged by whole pixels with Scale2x / Scale3x (the EPX family: diagonals and curves are
+// smoothed, straight edges stay sharp), one icon cell at a time so neighbours never bleed in. Pixels are compared as
+// 32-bit RGBA. cellOf(x, y) -> [x0, y0, size] of the cell holding that pixel. test/appicon.mjs reuses this function.
+function epx(s, w, h, n, cellOf) {
+  const o = new Uint32Array(w * h * n * n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const [cx, cy, cs] = cellOf(x, y), g = (dx, dy) => s[Math.min(cy + cs - 1, Math.max(cy, y + dy)) * w + Math.min(cx + cs - 1, Math.max(cx, x + dx))];
+    const A = g(-1, -1), B = g(0, -1), C = g(1, -1), D = g(-1, 0), E = g(0, 0), F = g(1, 0), G = g(-1, 1), H = g(0, 1), I = g(1, 1);
+    const e = B === H || D === F ? Array(n * n).fill(E) : n === 2 ? [D === B ? D : E, B === F ? F : E, D === H ? D : E, H === F ? F : E]
+      : [D === B ? D : E, (D === B && E !== C) || (B === F && E !== A) ? B : E, B === F ? F : E,
+        (D === B && E !== G) || (D === H && E !== A) ? D : E, E, (B === F && E !== I) || (H === F && E !== C) ? F : E,
+        D === H ? D : E, (D === H && E !== I) || (H === F && E !== G) ? H : E, H === F ? F : E];
+    for (let j = 0; j < n * n; j++) o[(n * y + Math.floor(j / n)) * n * w + n * x + (j % n)] = e[j];
+  }
+  return o;
+}
 function buildIconSheet() {
   const names = Object.keys(ICONS); const perRow = 16;
   const rows16 = Math.ceil(names.length / perRow);
@@ -1776,14 +2156,33 @@ function buildIconSheet() {
   const canvasClean = (() => { try { const t = document.createElement('canvas'); t.width = t.height = 2; const c = t.getContext('2d');
     c.fillStyle = '#F00'; c.fillRect(0, 0, 2, 2); const d = c.getImageData(0, 0, 2, 2).data;
     for (let i = 0; i < 16; i += 4) if (d[i] !== 255 || d[i + 1] || d[i + 2] || d[i + 3] !== 255) return false; return true; } catch { return false; } })();
+  // Drawn for the screen: the device pixel ratio rounded up (at most 4; 4 = Scale2x twice). At a fractional ratio
+  // (125 %, 150 %) the browser scales the larger sheet down smoothly, instead of doubling every other pixel.
+  const dpr = devicePixelRatio || 1, k = canvasClean ? Math.min(4, Math.max(1, Math.ceil(dpr - 0.01))) : 1;
   let url;
-  if (canvasClean) { url = cv.toDataURL('image/png'); }
+  if (canvasClean) {
+    let out = cv;
+    if (k > 1) {
+      let px = new Uint32Array(ctx.getImageData(0, 0, W, H).data.buffer), w = W, hh = H, f = 1;
+      for (const n of k === 4 ? [2, 2] : [k]) {
+        const split = rows16 * 16 * f, cellOf = (x, y) => { const cs = (y < split ? 16 : 32) * f; return [x - (x % cs), y < split ? y - (y % cs) : split + (y - split) - ((y - split) % cs), cs]; };
+        px = epx(px, w, hh, n, cellOf); w *= n; hh *= n; f *= n;
+      }
+      out = document.createElement('canvas'); out.width = w; out.height = hh;
+      out.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer), w, hh), 0, 0);
+    }
+    url = out.toDataURL('image/png');
+  }
   else { cv.id = 'icon-canvas'; cv.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none'; document.body.appendChild(cv); }
-  const css = [`:root{--icons:${canvasClean ? `url(${url})` : '-moz-element(#icon-canvas)'}}`];
+  const css = [`:root{--icons:${canvasClean ? `url(${url})` : '-moz-element(#icon-canvas)'}}`,
+    `.ic{background-size:${W}px ${H}px;image-rendering:${k === dpr || k === 1 ? 'pixelated' : 'auto'}}`];
   for (const [n, [x, y]] of Object.entries(pos)) css.push(`[data-ic="${n}"]{background-position:-${x}px -${y}px}`);
   // 8x8 caption glyphs share the 16px cell's top-left corner
+  document.getElementById('icon-css')?.remove();
   const st = h('style', { id: 'icon-css', text: css.join('\n') });
   document.head.append(st);
+  // Zoom or a move to another screen changes the ratio: draw the sheet again for the new one.
+  if (canvasClean) matchMedia(`(resolution: ${dpr}dppx)`).addEventListener('change', () => buildIconSheet(), { once: true });
   return { url, pos, names };
 }
 
@@ -1893,7 +2292,23 @@ async function classifyFetchError(url, method) {
 function fetchT(url, opts, ms) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms);
   if (opts.signal) opts.signal.addEventListener('abort', () => ac.abort(opts.signal.reason), { once: true });
-  return fetch(url, { ...opts, signal: ac.signal }).finally(() => clearTimeout(t));
+  const viaBridge = Desktop.served && new URL(url, location.href).origin !== location.origin;
+  return (viaBridge ? bridgeFetch(url, { ...opts, signal: ac.signal }) : fetch(url, { ...opts, signal: ac.signal })).finally(() => clearTimeout(t));
+}
+// Served by the bridge (Firefox / LibreWolf, DECISIONS L16): a cross-origin request is made by the bridge (POST /fetch),
+// which has no same-origin policy and sends no Origin header, like Chromium with the L1 flag. Errors → TypeError.
+async function bridgeFetch(url, opts, again) {
+  const b = await bridge.locate(!!again).catch((e) => { throw new TypeError(e.message); });
+  const hd = {}; new Headers(opts.headers || {}).forEach((v, k) => { hd[k] = v; });
+  const method = (opts.method || 'GET').toUpperCase();
+  const r = await fetch('/fetch', { method: 'POST', cache: 'no-store', signal: opts.signal, body: method === 'GET' || method === 'HEAD' ? null : opts.body,
+    headers: { 'X-Lookout-Token': b.token, 'X-Lookout-Url': new URL(url, location.href).href, 'X-Lookout-Method': method, 'X-Lookout-Headers': encodeURIComponent(JSON.stringify(hd)) } });
+  const err = r.headers.get('X-Lookout-Error');
+  if (err || r.status === 403 && !r.headers.has('X-Lookout-Url')) {
+    if ((err === 'TOKEN' || !err) && !again) return bridgeFetch(url, opts, true);          // bridge restarted: new token
+    const j = await r.json().catch(() => ({})); throw new TypeError(`${j.code || err || r.status}: ${j.message || 'the mail bridge refused the request'}`);
+  }
+  return new Response([101, 204, 205, 304].includes(r.status) ? null : r.body, { status: r.status, statusText: r.statusText, headers: r.headers });
 }
 function retryAfterMs(res, attempt) {
   const ra = res && res.headers.get('Retry-After');
@@ -4873,12 +5288,14 @@ function buildMain() {
   const fp = $('#folderpane');
   function applyLayout() {
     fp.hidden = !ui.folderList; $('#split-v').hidden = !ui.folderList;
-    fp.style.width = `${ui.folderW}px`;
+    fp.style.width = `${Math.min(ui.folderW, Math.round(innerWidth * 0.45))}px`;  // high zoom: the list keeps room
     $('#tb-standard').hidden = !ui.tbStandard; $('#tb-advanced').hidden = !ui.tbAdvanced; $('#rebar').hidden = !ui.tbStandard && !ui.tbAdvanced;
     const rp = $('#rightpane');
     if (!M.today) { pv.hidden = !ui.preview; $('#split-h').hidden = !ui.preview; listpane.classList.toggle('withpreview', ui.preview); }
     const avail = rp.clientHeight - 120;
-    listpane.style.height = ui.preview ? `${clamp(rp.clientHeight - ui.previewH - 40, 60, Math.max(60, avail))}px` : '';
+    // A short window (high zoom) shrinks the reading pane first: the list keeps 40% of the height, up to 200 px.
+    const listMin = Math.min(Math.max(60, Math.round(rp.clientHeight * 0.4)), 200, Math.max(60, avail));
+    listpane.style.height = ui.preview ? `${clamp(rp.clientHeight - ui.previewH - 40, listMin, Math.max(60, avail))}px` : '';
     lv.setAutoPreview(ui.autopreview);
     refreshCommands();
   }
@@ -5712,9 +6129,17 @@ function accountWizard({ kind } = {}) {
   const order = () => st.kind === 'demo' ? ['name', 'type', 'done'] : ['name', 'type', 'settings', 'signin', 'done'];
   // Endpoint overrides (national clouds, tests): localStorage `lookout.endpoints` = {graph: {authority, graphBase}, gmail: {tokenUrl, authorizeUrl, gmailBase}}
   const acctObj = () => ({ id, kind: st.kind, name: st.name, displayName: st.displayName, email: st.me ? st.me.email : '', settings: { ...st.settings, ...((LS.get('endpoints', {}) || {})[st.kind] || {}) } });
-  const radio = (name, value, label, sub, off = false) => h('label.cb', { style: { alignItems: 'flex-start', margin: '5px 0', ...(off ? { color: 'var(--graytext)' } : {}) } }, h('input', { type: 'radio', name, value, disabled: off, checked: (name === 'k' ? st.kind : st.settings[name]) === value, onchange: () => { if (name === 'k') st.kind = value; else st.settings[name] = value; } }), h('span', null, label, sub ? h('div.hint', { text: sub }) : null));
+  const radio = (name, value, label, sub, off = false) => h('label.cb', { style: { alignItems: 'flex-start', margin: '5px 0', ...(off ? { color: 'var(--graytext)' } : {}) } }, h('input', { type: 'radio', name, value, disabled: off, checked: (name === 'k' ? st.kind : st.settings[name]) === value, onchange: () => { if (name === 'k') st.kind = value; else st.settings[name] = value; if (name === 'clientSource') syncClientId(); } }), h('span', null, label, sub ? h('div.hint', { text: sub }) : null));
   const webOnly = 'Desktop version only (Help → Download Desktop Version): ';
-  const input = (key, label, o = {}) => h('div.row', null, h('label.lbl', { text: label, style: { width: '120px' } }), h('input.field', { type: o.type || 'text', value: st.settings[key] || '', spellcheck: false, style: { flex: '1 1 auto' }, oninput: (e) => { st.settings[key] = e.target.value.trim(); } }));
+  // Microsoft: the client ID box only applies to "My own app registration"; with the built-in app it shows that app's ID, grayed out
+  const syncClientId = () => {
+    const f = st.kind === 'graph' && pageEl.querySelector('input.field[name="clientId"]'); if (!f) return;
+    const builtin = st.settings.clientSource === 'builtin'; f.disabled = builtin;
+    if (!builtin && st.settings.clientId === MS_APP_ID) st.settings.clientId = '';      // Back from a built-in sign-in
+    f.value = builtin ? MS_APP_ID : st.settings.clientId || '';
+    f.closest('.row').style.color = builtin ? 'var(--graytext)' : '';
+  };
+  const input = (key, label, o = {}) => h('div.row', null, h('label.lbl', { text: label, style: { width: '120px' } }), h('input.field', { type: o.type || 'text', name: key, value: st.settings[key] || '', spellcheck: false, style: { flex: '1 1 auto' }, oninput: (e) => { st.settings[key] = e.target.value.trim(); } }));
   const render = () => {
     const p = st.page; const steps = order(); const i = steps.indexOf(p);
     if (signin && p !== 'signin') { signin.abort(); signin = null; }
@@ -5733,7 +6158,9 @@ function accountWizard({ kind } = {}) {
         h('div.row', null, h('label.lbl', { text: 'Accounts:', style: { width: '120px' } }), h('select.field', { style: { flex: '1 1 auto' }, onchange: (e) => { st.settings.tenant = e.target.value; } },
           [['consumers', 'Personal Microsoft accounts only'], ['common', 'Personal and work or school accounts'], ['organizations', 'Work or school accounts only']].map(([v, t]) => h('option', { value: v, text: t, selected: st.settings.tenant === v })))),
         h('fieldset.group', null, h('legend', { text: 'Sign-in method' }), radio('authMethod', 'device', 'Device code (recommended)', Desktop.hosted ? `${webOnly}Microsoft's device-code endpoint does not allow web pages.` : 'Type a short code at microsoft.com/link on any browser or phone', Desktop.hosted),
-          radio('authMethod', 'paste', 'Browser address paste-back', 'Needs a "Single-page application" platform with redirect URI http://localhost; tokens last 24 hours')));
+          // paste-back (L4) only on a web copy: SPA codes are redeemed only with an Origin header, which the launchers' requests do not carry
+          Desktop.hosted ? radio('authMethod', 'paste', 'Browser address paste-back', 'Needs a "Single-page application" platform with redirect URI http://localhost; tokens last 24 hours') : null));
+      syncClientId();
       if (st.kind === 'gmail') pageEl.replaceChildren(h('h3', { text: 'Gmail Account Settings' }),
         h('p', { text: 'In Google Cloud Console: enable the Gmail API, configure the consent screen (add yourself as a test user), and create an OAuth client of type "Desktop app" (see README.md).' }),
         input('clientId', 'Client ID:'), input('clientSecret', 'Client secret:'),
@@ -5993,6 +6420,8 @@ Windows
   3. Double-click lookout.cmd in that folder. If you skipped step 1 and Windows
      asks, choose Run (or "More info" > "Run anyway").
      From a command prompt: lookout.cmd -Demo, -Kiosk or -Grayscale.
+     For a Start menu / Desktop shortcut you can pin to the taskbar, run
+     lookout.cmd -Shortcut once.
 
 macOS / Linux
   1. Unzip it: it makes a lookout-2000 folder (Linux: unzip lookout-2000.zip).
@@ -6017,14 +6446,18 @@ not move here. Add them again in the desktop version.
 (c) 2026 DMC Industries PNW LLC. All rights reserved.
 `;
 const Desktop = {
-  hosted: location.protocol === 'https:' || location.protocol === 'http:',
+  served: false,          // served by lookout-bridge.mjs --serve (Firefox / LibreWolf, DECISIONS L16): not a web copy
+  get hosted() { return (location.protocol === 'https:' || location.protocol === 'http:') && !this.served; },
   windows: /Windows/.test(navigator.userAgent),
   fileAccess: null,
-  get offered() { return this.hosted || this.fileAccess === false; },
+  get offered() { return !this.served && (this.hosted || this.fileAccess === false); },
   get label() { return this.hosted ? 'Download Desktop Version' : 'Download with Launcher (.zip)'; },
   busy: false,
   // A page started by the launchers can read file:// (--allow-file-access-from-files); a double-clicked one cannot.
   async probe() {
+    if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
+      try { const r = await fetch('/.lookout-profile/bridge.json', { cache: 'no-store' }); const j = r.ok ? await r.json() : null; this.served = !!(j && j.serve && j.token); } catch {}
+    }
     if (location.protocol !== 'file:') { this.fileAccess = false; return; }
     try { const r = await fetch(location.href.split(/[?#]/)[0], { cache: 'no-store' }); this.fileAccess = r.ok; if (r.body) r.body.cancel().catch(() => {}); }
     catch { this.fileAccess = false; }
@@ -6057,6 +6490,7 @@ const Desktop = {
         { name: `${dir}lookout.cmd`, data: enc.encode(crlf(embedded('cmd'))), mode: 0o644 },
         { name: `${dir}lookout.sh`, data: enc.encode(embedded('sh')), mode: 0o755 },
         { name: `${dir}lookout-bridge.mjs`, data: enc.encode(embedded('bridge')), mode: 0o644 },
+        { name: `${dir}lookout.ico`, data: b64ToBytes(embedded('ico').trim()), mode: 0o644 },
         { name: `${dir}README.txt`, data: enc.encode(crlf(DESKTOP_README)), mode: 0o644 },
       ]), `${DESKTOP_DIR}.zip`);
       // A banner, not a dialog: the steps stay readable while the user goes to the Downloads folder. Windows marks
@@ -6128,6 +6562,15 @@ async function boot() {
     Desktop, zipStored,
   };
   if (VIEW === 'message' || VIEW === 'compose' || VIEW === 'find') { bootChild(); return; }
+  // ?mailto=… (lookout.sh mailto:…, the desktop's default mail client): an open main window takes it, else this one does
+  const mailto = /^mailto:/i.test(PARAMS.get('mailto') || '') ? PARAMS.get('mailto') : null;
+  const chan = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`lookout-main${DEMO ? '-demo' : ''}`) : null;
+  if (mailto && chan) {
+    const taken = await new Promise((res) => { const t = setTimeout(() => res(false), 700); chan.onmessage = (e) => { if (e.data && e.data.op === 'took') { clearTimeout(t); res(true); } }; chan.postMessage({ op: 'mailto', url: mailto }); });
+    if (taken) { chan.close(); document.body.append(h('p', { style: { padding: '20px' }, text: `The new message opened in the ${APP} window. You can close this one.` })); window.close(); return; }
+  }
+  if (chan) chan.onmessage = (e) => { if (e.data && e.data.op === 'mailto' && /^mailto:/i.test(e.data.url)) { chan.postMessage({ op: 'took' }); window.focus(); openLink(e.data.url, openCompose); } };
+  if (mailto) { const u = new URL(location.href); u.searchParams.delete('mailto'); history.replaceState(null, '', u.href); }
   window.lookout = lookout;
   const probeP = Desktop.probe();
   const fontsP = screenFonts.apply(config.font_smoothing);
@@ -6145,6 +6588,7 @@ async function boot() {
     if (PARAMS.get('deliver') !== '0') { const tick = () => setTimeout(() => { if (!ui.offline) { DemoAdapter.server().deliver(); const a = store.accounts[0]; if (a) syncer.runAccount(a.id); } tick(); }, 60000 + Math.random() * 60000); tick(); }
   }
   perf.act('boot', null);
+  if (mailto) openLink(mailto, openCompose);
   syncer.start();
   if (!store.accounts.length) setTimeout(() => accountWizard(), 300);
   addEventListener('online', () => { net.setOnline(true); syncer.schedule(1000); });
