@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lookout 2000</title>
 <link rel="icon" href="data:,">
+<script>
+// ?mailto= hand-off, first thing (DECISIONS L16): a mailto: link, or Ctrl+N in Firefox (its home page), opens a window
+// that only has to pass the address to the open main window. Done here, before the rest of this large file is parsed,
+// that window closes within a few milliseconds. Boot (§15) awaits the result: false → this window becomes the main one.
+window.__lkHandoff = (() => {
+  const q = new URLSearchParams(location.search), m = q.get('mailto'), v = q.get('view');
+  if (!m || !/^mailto:/i.test(m) || (v && v !== 'demo') || typeof BroadcastChannel !== 'function') return Promise.resolve(false);
+  const c = new BroadcastChannel(`lookout-main${v === 'demo' || q.get('demo') === '1' ? '-demo' : ''}`);
+  return new Promise((res) => {
+    const t = setTimeout(() => { c.close(); res(false); }, 700);
+    c.onmessage = (e) => {
+      if (!e.data || e.data.op !== 'took') return;
+      clearTimeout(t); c.close(); res(true); window.stop(); window.close();
+      document.documentElement.innerHTML = '<body style="font:12px sans-serif;padding:20px;background:#D4D0C8">The new message opened in the Lookout 2000 window. You can close this one.</body>';
+    };
+    c.postMessage({ op: 'mailto', url: m });
+  });
+})();
+</script>
 <!--
   lookout.html — "Lookout 2000", a jank-style mail client that looks like a Win32 mail client circa 2000–2003.
   © 2026 DMC Industries PNW LLC. All rights reserved. See LICENSE in the repository root.
@@ -789,7 +808,9 @@ fi
 # ---- Firefox / LibreWolf (DECISIONS L16). The bridge serves the page on a port kept in .lookout-firefox/port (the
 # saved mail belongs to the page's address), and the profile gets prefs that keep that mail: LibreWolf clears site
 # data on shutdown and resistFingerprinting shows every time in UTC. userChrome.css hides the tab and address bars,
-# like Chromium's --app window (quit with Ctrl+Q). --grayscale does not apply here.
+# like Chromium's --app window. Firefox keeps Ctrl+N and Ctrl+Q for itself (reserved keys, DECISIONS L16): its
+# quit shortcut is turned off so Ctrl+Q reaches Mark as Read, and its home page (what Ctrl+N opens) is set to
+# ?mailto=mailto: so the new window hands "new message" to the open Lookout window and closes. --grayscale does not apply here.
 case "$(basename "$BROWSER")" in
   *firefox*|*librewolf*|*waterfox*|*floorp*)
     FFP="$DIR/.lookout-firefox"
@@ -799,8 +820,7 @@ case "$(basename "$BROWSER")" in
     FARGS=(--profile "$FFP" --name lookout2000 --class Lookout2000)
     [ "$KIOSK" = 1 ] && FARGS+=(--kiosk)
     Q=""; [ "$DEMO" = 1 ] && Q="?view=demo"
-    [ -n "$MAILTO" ] && Q="${Q:-?}${Q:+&}mailto=$(urlencode_path "$MAILTO")"
-    if [ "$DRY" = 1 ]; then printf '%q ' "${BRIDGE[@]}"; echo; printf '%q ' "$BROWSER" "${FARGS[@]}"; echo "http://127.0.0.1:<port>/lookout.html$Q"; exit 0; fi
+    if [ "$DRY" = 1 ]; then printf '%q ' "${BRIDGE[@]}"; echo; printf '%q ' "$BROWSER" "${FARGS[@]}"; D="$Q"; [ -n "$MAILTO" ] && D="${D:-?}${D:+&}mailto=$(urlencode_path "$MAILTO")"; echo "http://127.0.0.1:<port>/lookout.html$D"; exit 0; fi
     mkdir -p "$FFP/chrome"
     cat > "$FFP/user.js" <<'PREFS'
 // Written by lookout.sh on every start (edits are overwritten).
@@ -821,8 +841,7 @@ user_pref("browser.tabs.inTitlebar", 0);
 user_pref("browser.tabs.warnOnClose", false);
 user_pref("browser.warnOnQuit", false);
 user_pref("browser.sessionstore.resume_from_crash", false);
-user_pref("browser.startup.page", 0);
-user_pref("browser.startup.homepage", "about:blank");
+user_pref("browser.quitShortcut.disabled", true);
 user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("startup.homepage_welcome_url", "");
 user_pref("browser.aboutwelcome.enabled", false);
@@ -832,10 +851,14 @@ user_pref("signon.rememberSignons", false);
 user_pref("browser.translations.automaticallyPopup", false);
 PREFS
     cat > "$FFP/chrome/userChrome.css" <<'CSS'
-/* Written by lookout.sh: an app window without tab and address bars (Ctrl+Q quits). */
+/* Written by lookout.sh: an app window without tab and address bars (quit: Alt+F4 / close the window). */
 #TabsToolbar, #nav-bar, #PersonalToolbar, #toolbar-menubar { visibility: collapse !important; }
 CSS
     PORT="$("${BRIDGE[@]}")" || exit 1
+    # Ctrl+N opens the home page in a new window: make that a "new message" hand-off (lookout.html ?mailto=)
+    printf 'user_pref("browser.startup.page", 1);\nuser_pref("browser.startup.homepage", "http://127.0.0.1:%s/lookout.html%s");\n' \
+      "$PORT" "${Q:-?}${Q:+&}mailto=mailto%3A" >> "$FFP/user.js"
+    [ -n "$MAILTO" ] && Q="${Q:-?}${Q:+&}mailto=$(urlencode_path "$MAILTO")"
     exec "$BROWSER" "${FARGS[@]}" "http://127.0.0.1:$PORT/lookout.html$Q"
     ;;
 esac
@@ -1164,7 +1187,7 @@ const PAGE_SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
  * ====================================================================================== */
 const APP = 'Lookout 2000';
 const VERSION = '1.0';
-const BUILD = '2026-11-30 · 75b9f66';
+const BUILD = '2026-11-30 · a192f9e';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -6565,10 +6588,7 @@ async function boot() {
   // ?mailto=… (lookout.sh mailto:…, the desktop's default mail client): an open main window takes it, else this one does
   const mailto = /^mailto:/i.test(PARAMS.get('mailto') || '') ? PARAMS.get('mailto') : null;
   const chan = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`lookout-main${DEMO ? '-demo' : ''}`) : null;
-  if (mailto && chan) {
-    const taken = await new Promise((res) => { const t = setTimeout(() => res(false), 700); chan.onmessage = (e) => { if (e.data && e.data.op === 'took') { clearTimeout(t); res(true); } }; chan.postMessage({ op: 'mailto', url: mailto }); });
-    if (taken) { chan.close(); document.body.append(h('p', { style: { padding: '20px' }, text: `The new message opened in the ${APP} window. You can close this one.` })); window.close(); return; }
-  }
+  if (mailto && await window.__lkHandoff) { if (chan) chan.close(); return; }      // an open main window took it (<head> script)
   if (chan) chan.onmessage = (e) => { if (e.data && e.data.op === 'mailto' && /^mailto:/i.test(e.data.url)) { chan.postMessage({ op: 'took' }); window.focus(); openLink(e.data.url, openCompose); } };
   if (mailto) { const u = new URL(location.href); u.searchParams.delete('mailto'); history.replaceState(null, '', u.href); }
   window.lookout = lookout;
