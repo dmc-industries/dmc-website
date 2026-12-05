@@ -470,7 +470,8 @@ rem   --test-type                       no "unsupported command-line flag: --dis
 rem                                     window (Chrome and Edge leave it out for test runs; checked with Edge on Windows 11)
 rem SECURITY: --disable-web-security turns off the same-origin policy for this profile. Never browse other sites
 rem with it and never sign in to anything in it; sign in to your mail provider from your everyday browser
-rem (device code / paste-back, see README.md). The dedicated profile keeps the rest of your browsing safe.
+rem (device code / paste-back; setup steps: https://dmcindustriespnw.com/lookout/). The dedicated profile
+rem keeps the rest of your browsing safe.
 rem
 rem Browser: Google Chrome if installed, else Microsoft Edge (override: set LOOKOUT_BROWSER=C:\path\to\browser.exe).
 rem Mail bridge (IMAP/SMTP, DECISIONS L13): if node.exe is on PATH, "lookout-bridge.mjs --detach" starts it hidden
@@ -712,7 +713,8 @@ rem ps else { Write-Host '              No Lookout window appeared within 30 s, 
 #   --test-type                       no "unsupported command-line flag: --disable-web-security" bar on top of the window
 # SECURITY: --disable-web-security turns off the same-origin policy for this profile. Never browse other sites
 # with it and never sign in to anything in it; sign in to your mail provider from your everyday browser
-# (device code / paste-back, see README.md). The dedicated profile keeps the rest of your browsing safe.
+# (device code / paste-back; setup steps: https://dmcindustriespnw.com/lookout/). The dedicated profile
+# keeps the rest of your browsing safe.
 #
 # Browser: google-chrome, then chromium / chromium-browser, then microsoft-edge, then (not macOS) librewolf / firefox
 # (override: LOOKOUT_BROWSER=/path).
@@ -1235,7 +1237,8 @@ const PAGE_SNAPSHOT = '<!doctype html>\n' + document.documentElement.outerHTML;
  * ====================================================================================== */
 const APP = 'Lookout 2000';
 const VERSION = '1.0';
-const BUILD = '2026-12-05 · 688f0c4';
+const HELP_URL = 'https://dmcindustriespnw.com/lookout/';   // the landing page: setup steps (#gmail, #microsoft, #imap)
+const BUILD = '2026-12-05 · dfc615e';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -4707,6 +4710,13 @@ function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const ta = h('textarea', { value: t, style: { position: 'fixed', left: '-999px' } }); document.body.append(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } }
+// A setup page on the web site, as a read-only address + Copy (like the device-code page): this profile does not
+// browse, so the person opens it in their everyday browser.
+function helpRow(anchor = '') {
+  const url = HELP_URL + anchor;
+  return h('div.row', null, h('input.field', { value: url, readOnly: true, style: { flex: '1 1 auto' }, onfocus: (e) => e.target.select() }),
+    h('button.btn.sm', { type: 'button', onclick: () => copyText(url) }, 'Copy'));
+}
 function openLink(url, composeFn) {
   if (/^mailto:/i.test(url)) { const u = new URL(url); composeFn({ mode: 'new', to: parseAddrs(decodeURIComponent(u.pathname)), subject: u.searchParams.get('subject') || '', bodyText: u.searchParams.get('body') || '' }); return; }
   if (url.startsWith('#')) return;
@@ -6224,8 +6234,9 @@ function accountWizard({ kind } = {}) {
       if (st.kind === 'graph') pageEl.replaceChildren(h('h3', { text: 'Microsoft Account Settings' }),
         h('fieldset.group', null, h('legend', { text: 'Application' }),
           radio('clientSource', 'builtin', `Built-in ${APP} app (no setup)`, MS_APP_ID ? 'Microsoft will ask you to approve access to your mail the first time you sign in' : 'Not available in this copy: no built-in app ID is configured', !MS_APP_ID),
-          radio('clientSource', 'own', 'My own app registration', 'Register an app in the Microsoft Entra admin center (see README.md): "Allow public client flows" on, delegated permissions Mail.ReadWrite, Mail.Send, User.Read, offline_access'),
-          input('clientId', 'Application (client) ID:')),
+          radio('clientSource', 'own', 'My own app registration', 'Register an app in the Microsoft Entra admin center: "Allow public client flows" on, delegated permissions Mail.ReadWrite, Mail.Send, User.Read, offline_access'),
+          input('clientId', 'Application (client) ID:'),
+          h('p.hint', { text: 'Step by step, to open in your everyday browser:', style: { margin: '6px 0 2px' } }), helpRow('#microsoft')),
         h('div.row', null, h('label.lbl', { text: 'Accounts:', style: { width: '120px' } }), h('select.field', { style: { flex: '1 1 auto' }, onchange: (e) => { st.settings.tenant = e.target.value; } },
           [['consumers', 'Personal Microsoft accounts only'], ['common', 'Personal and work or school accounts'], ['organizations', 'Work or school accounts only']].map(([v, t]) => h('option', { value: v, text: t, selected: st.settings.tenant === v })))),
         h('fieldset.group', null, h('legend', { text: 'Sign-in method' }), radio('authMethod', 'device', 'Device code (recommended)', Desktop.hosted ? `${webOnly}Microsoft's device-code endpoint does not allow web pages.` : 'Type a short code at microsoft.com/link on any browser or phone', Desktop.hosted),
@@ -6233,7 +6244,7 @@ function accountWizard({ kind } = {}) {
           Desktop.hosted ? radio('authMethod', 'paste', 'Browser address paste-back', 'Needs a "Single-page application" platform with redirect URI http://localhost; tokens last 24 hours') : null));
       syncClientId();
       if (st.kind === 'gmail') pageEl.replaceChildren(h('h3', { text: 'Gmail Account Settings' }),
-        h('p', { text: 'In Google Cloud Console: enable the Gmail API, configure the consent screen (add yourself as a test user), and create an OAuth client of type "Desktop app" (see README.md).' }),
+        h('p', { text: 'In Google Cloud Console: enable the Gmail API, configure the consent screen (add yourself as a test user), and create an OAuth client of type "Desktop app". Step by step, to open in your everyday browser:' }), helpRow('#gmail'),
         input('clientId', 'Client ID:'), input('clientSecret', 'Client secret:'),
         h('p.hint', { text: 'Google does not allow Gmail permissions in its TV/device sign-in, so you will sign in in your browser and paste the final address back here.' }));
       if (st.kind === 'imap') pageEl.replaceChildren(...imapSettingsPage(st.settings));
