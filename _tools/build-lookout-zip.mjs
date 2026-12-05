@@ -20,12 +20,18 @@ const { launch, sleep } = await import(pathToFileURL(path.join(MAIL, 'test', 'cd
 const OUT = path.join(SITE, 'lookout', 'lookout-2000.zip');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.zip': 'application/zip' };
 
+// Serve text the way GitHub Pages will: from git, i.e. with LF line endings. With core.autocrlf on (Windows), the
+// checked-out files have CRLF, and the zip would hold a page that differs from the published one byte for byte.
+const served = (file) => {
+  const b = fs.readFileSync(file);
+  return ['.html', '.txt'].includes(path.extname(file)) ? Buffer.from(b.toString('utf8').replace(/\r\n/g, '\n'), 'utf8') : b;
+};
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.join(SITE, p);
   if (!file.startsWith(SITE) || !fs.existsSync(file)) { res.writeHead(404).end(); return; }
-  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(served(file));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/lookout/app/?view=demo`;
@@ -42,7 +48,7 @@ try {
   for (let i = 0; i < 100 && !fs.existsSync(zip); i++) await sleep(200);
   if (!fs.existsSync(zip)) throw new Error('the page did not produce lookout-2000.zip');
   await sleep(500);
-  const page0 = fs.readFileSync(path.join(SITE, 'lookout', 'app', 'index.html'));
+  const page0 = served(path.join(SITE, 'lookout', 'app', 'index.html'));
   const data = fs.readFileSync(zip);
   if (!data.includes(page0)) throw new Error('the zip does not hold lookout/app/index.html byte for byte');
   fs.writeFileSync(OUT, data);
