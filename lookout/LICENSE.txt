@@ -1,0 +1,42 @@
+Lookout 2000 Freeware License
+
+Copyright (c) 2026 DMC Industries PNW LLC. All rights reserved.
+
+"The Software" means Lookout 2000: lookout.html, the launchers (lookout.cmd,
+lookout.sh), the mail bridge (lookout-bridge.mjs), the icon and the files that
+come with them.
+
+1. USE. You may download, install and use the Software free of charge, for
+   personal or business purposes, on any number of devices. You may change
+   your own copy for your own use.
+
+2. SHARING. You may give other people unmodified copies of the Software free
+   of charge, with this license and all copyright notices left in place.
+
+3. RESTRICTIONS. Without prior written permission from DMC Industries PNW LLC,
+   you may not:
+   a. sell, rent or charge for the Software, or include it in a product or
+      service that is sold;
+   b. distribute modified versions of the Software or works based on it;
+   c. host the Software as a public web page, or offer it for download from a
+      public website or package repository;
+   d. remove or change any copyright or license notice in the Software;
+   e. use the names "DMC Industries" or "Lookout 2000" to endorse or promote
+      anything else.
+
+4. OWNERSHIP. The Software is licensed, not sold. DMC Industries PNW LLC keeps
+   all rights not expressly granted in this license.
+
+5. THIRD-PARTY SERVICES. The Software connects to mail services you choose
+   (such as Microsoft, Google, Fastmail or your IMAP provider). You are
+   responsible for following their terms. DMC Industries PNW LLC is not
+   affiliated with, or endorsed by, any of them.
+
+6. TERMINATION. This license ends automatically if you break its terms. You
+   must then stop using the Software and delete your copies.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
