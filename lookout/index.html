@@ -181,7 +181,7 @@
         <p>The first start opens the Internet Connection Wizard, which adds your mail account (or a demo mailbox).
           The web version at <a href="app/">/lookout/app/</a> also works for Gmail, Fastmail and Microsoft, but not IMAP.</p>
 
-        <details>
+        <details id="gmail">
           <summary>Gmail setup (about 5 minutes)</summary>
           <p>Google does not hand out Gmail access to unverified apps, so you make your own client:</p>
           <ol>
@@ -198,7 +198,7 @@
           <p>While the Google app is in "Testing" status, Google expires the sign-in after 7 days; the account turns red
             and one click signs in again.</p>
         </details>
-        <details>
+        <details id="microsoft">
           <summary>Microsoft: using your own app registration (optional)</summary>
           <p>The built-in app needs no setup. To use your own instead: in the
             <a href="https://entra.microsoft.com">Microsoft Entra admin center</a>, <b>App registrations › New
@@ -206,8 +206,12 @@
             client flows</b>, add the delegated Microsoft Graph permissions <code>Mail.ReadWrite</code>,
             <code>Mail.Send</code>, <code>User.Read</code> and <code>offline_access</code>, and paste the Application
             (client) ID into the wizard.</p>
+          <p>The web version cannot use the code sign-in, so it signs in with "browser address paste-back". For that, also
+            add <b>Authentication › Add a platform › Single-page application</b> with the redirect URI
+            <code>http://localhost</code>. Microsoft limits those sign-ins to 24 hours; the desktop version has no such
+            limit.</p>
         </details>
-        <details>
+        <details id="imap">
           <summary>IMAP and SMTP (iCloud, Yahoo, AOL, others)</summary>
           <p>Create an <b>app password</b> at your provider (iCloud: account.apple.com › Sign-In and Security ›
             App-Specific Passwords), pick your provider in the wizard and type your address and that password. The
@@ -248,5 +252,13 @@
     <div>Online</div>
   </footer>
 </main>
+<script>
+  // The wizard links here as /lookout/#gmail, #microsoft or #imap: open that section and bring it into view.
+  function openFromHash() {
+    var d = location.hash && document.getElementById(location.hash.slice(1));
+    if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  }
+  openFromHash(); window.addEventListener('hashchange', openFromHash);
+</script>
 </body>
 </html>
